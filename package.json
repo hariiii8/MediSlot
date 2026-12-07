@@ -1,0 +1,39 @@
+{
+  "name": "medislot-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MediSlot — Multi-hospital appointment token booking and queue management platform",
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@medislot/api",
+    "dev:web": "npm run dev --workspace=@medislot/web",
+    "build:packages": "npm run build --workspace=@medislot/shared --workspace=@medislot/config --workspace=@medislot/design-system",
+    "build:apps": "npm run build --workspace=@medislot/api --workspace=@medislot/web",
+    "build": "npm run build:packages && npm run build:apps",
+    "typecheck": "npm run build:packages && npm run typecheck --workspace=@medislot/api --workspace=@medislot/web",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test --workspaces --if-present",
+    "clean": "node -e \"const fs=require('fs'); for (const p of ['packages/shared/dist','packages/config/dist','packages/design-system/dist','apps/api/dist','apps/web/dist']) fs.rmSync(p,{recursive:true,force:true});\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "@types/node": "^22.13.10",
+    "eslint": "^9.21.0",
+    "eslint-config-prettier": "^10.0.2",
+    "globals": "^17.0.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.8"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

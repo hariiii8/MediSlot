@@ -1,0 +1,23 @@
+{
+  "name": "@medislot/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles/tokens.css": "./dist/styles/tokens.css",
+    "./styles/frosted-glass.css": "./dist/styles/frosted-glass.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs'); fs.mkdirSync('dist/styles',{recursive:true}); fs.copyFileSync('src/styles/tokens.css','dist/styles/tokens.css'); fs.copyFileSync('src/styles/frosted-glass.css','dist/styles/frosted-glass.css');\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@medislot/config": "*"
+  }
+}

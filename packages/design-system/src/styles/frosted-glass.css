@@ -1,0 +1,51 @@
+.ms-canvas {
+  min-height: 100vh;
+  background-color: var(--ms-bg-canvas);
+  background-image:
+    radial-gradient(circle at 12% 14%, var(--ms-bg-aura-1) 0%, transparent 45%),
+    radial-gradient(circle at 86% 20%, var(--ms-bg-aura-2) 0%, transparent 42%);
+  color: var(--ms-text-primary);
+  font-family: var(--ms-font-sans);
+  transition:
+    background-color var(--ms-transition-smooth),
+    color var(--ms-transition-smooth);
+}
+
+.ms-glass-nav {
+  background: var(--ms-glass-nav-bg);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--ms-glass-nav-border);
+  box-shadow: var(--ms-glass-highlight), var(--ms-glass-shadow);
+  border-radius: var(--ms-radius-lg);
+}
+
+.ms-glass-card {
+  background: var(--ms-glass-card-bg);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid var(--ms-glass-card-border);
+  box-shadow: var(--ms-glass-highlight), var(--ms-glass-shadow);
+  border-radius: var(--ms-radius-lg);
+  transition:
+    transform var(--ms-transition-smooth),
+    box-shadow var(--ms-transition-smooth);
+}
+
+.ms-glass-elevated {
+  background: var(--ms-glass-elevated-bg);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid var(--ms-glass-elevated-border);
+  box-shadow: var(--ms-glass-highlight), var(--ms-glass-shadow);
+  border-radius: var(--ms-radius-xl);
+}
+
+.ms-glass-pill {
+  background: var(--ms-glass-pill-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--ms-glass-pill-border);
+  box-shadow: var(--ms-glass-highlight);
+  border-radius: var(--ms-radius-pill);
+}
