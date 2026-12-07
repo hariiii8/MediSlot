@@ -5,8 +5,8 @@
 | Milestone | Scope                                                                               | Status                             | Dependencies |
 | :-------- | :---------------------------------------------------------------------------------- | :--------------------------------- | :----------- |
 | **M0**    | Project Initialization, Repository Setup, Tooling & Architecture Planning           | **Completed**                      | None         |
-| **M1**    | PostgreSQL + Drizzle ORM Setup, Multi-Tenant Core Schema & Migrations               | **Completed (Pending Acceptance)** | M0           |
-| **M2**    | Authentication (Firebase Phone OTP + Google Sign-In), User Sync & RBAC Middleware   | Not Started                        | M1           |
+| **M1**    | PostgreSQL + Drizzle ORM Setup, Multi-Tenant Core Schema & Migrations               | **Completed**                      | M0           |
+| **M2**    | Authentication (Firebase Phone OTP + Google Sign-In), User Sync & RBAC Middleware   | **Completed (Pending Acceptance)** | M1           |
 | **M3**    | Hospital Onboarding, Branches, Departments, Doctors & Token Slot Engine             | Not Started                        | M1, M2       |
 | **M4**    | Token Booking Flow & Razorpay Payment Integration (`tokenBookingFee` Only)          | Not Started                        | M2, M3       |
 | **M5**    | Live Queue Management (Socket.IO), Doctor/Queue Workspaces & FCM Notifications      | Not Started                        | M3, M4       |
@@ -19,8 +19,8 @@
 ## Milestone Summaries
 
 - **M0:** Monorepo structure, TypeScript strict config, ESLint/Prettier, Vitest, `@medislot/shared`, `@medislot/config`, `@medislot/design-system`, API health foundation, Web foundation shell, environment validation, and full architecture/security/business/RBAC documentation.
-- **M1 (Current):** `@medislot/database` with PostgreSQL + Drizzle ORM + Drizzle Kit SQL migrations (`users`, `patient_profiles`, `hospitals`, `hospital_branches`, `department_catalog`, `hospital_departments`, `branch_departments`, `doctor_profiles`, `doctor_branch_assignments`, `staff_memberships`, `token_fee_policies`, `audit_logs`), composite tenant FKs, tenant-scoped query helpers, Docker Compose local PostgreSQL, and `/api/v1/health/db` endpoint.
-- **M2:** Integrate Firebase Admin verification on `apps/api`, Firebase Web auth in `apps/web`, and enforce RBAC + `hospital_id` tenant guards.
+- **M1:** `@medislot/database` with PostgreSQL + Drizzle ORM + Drizzle Kit SQL migrations (`users`, `patient_profiles`, `hospitals`, `hospital_branches`, `department_catalog`, `hospital_departments`, `branch_departments`, `doctor_profiles`, `doctor_branch_assignments`, `staff_memberships`, `token_fee_policies`, `audit_logs`), composite tenant FKs, tenant-scoped query helpers, Docker Compose local PostgreSQL, and `/api/v1/health/db` endpoint.
+- **M2 (Current):** Firebase Authentication (Phone OTP + Google Sign-In) in `apps/web`, Firebase Admin ID-token verification + PostgreSQL user sync (`0001_real_legion.sql`: `email_verified`, `user_active_contexts`) + RBAC & tenant context middlewares + `/api/v1/auth/*` endpoints + `bootstrap:super-admin` CLI script.
 - **M3:** Hospital registration & Super Admin approval workflow, branch/department/doctor CRUD, consultation fee metadata, and concurrent-safe daily token allocation.
 - **M4:** End-to-end patient token booking with strict `tokenBookingFee` checkout via Razorpay, webhook verification, and separate hospital `consultationFee` display.
 - **M5:** Real-time Socket.IO queue rooms, doctor/queue manager desks, and FCM turn alerts.

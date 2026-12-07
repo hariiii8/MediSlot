@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { EnvValidationError, parseApiEnv, parseWebEnv } from './env.js';
+import {
+  EnvValidationError,
+  isApiFirebaseConfigured,
+  isWebFirebaseConfigured,
+  parseApiEnv,
+  parseWebEnv,
+} from './env.js';
 
 describe('parseApiEnv', () => {
   it('parses defaults cleanly for development without requiring external secrets', () => {
@@ -62,5 +68,32 @@ describe('parseWebEnv', () => {
 
   it('rejects invalid VITE_API_BASE_URL', () => {
     expect(() => parseWebEnv({ VITE_API_BASE_URL: 'invalid-url' })).toThrow(EnvValidationError);
+  });
+
+  it('validates partial vs complete Firebase Admin and Web configurations', () => {
+    expect(() =>
+      parseApiEnv({
+        FIREBASE_CLIENT_EMAIL: 'firebase-adminsdk@example.iam.gserviceaccount.com',
+      }),
+    ).toThrow(EnvValidationError);
+
+    const apiEnv = parseApiEnv({
+      FIREBASE_PROJECT_ID: 'medislot-dev',
+      FIREBASE_CLIENT_EMAIL: 'firebase-adminsdk@example.iam.gserviceaccount.com',
+      FIREBASE_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----\\nTEST\\n-----END PRIVATE KEY-----',
+    });
+    expect(isApiFirebaseConfigured(apiEnv)).toBe(true);
+    expect(apiEnv.FIREBASE_PRIVATE_KEY).toContain('\nTEST\n');
+
+    const unconfiguredWeb = parseWebEnv({});
+    expect(isWebFirebaseConfigured(unconfiguredWeb)).toBe(false);
+
+    const configuredWeb = parseWebEnv({
+      VITE_FIREBASE_API_KEY: 'AIzaSyTestPlaceholderKey',
+      VITE_FIREBASE_AUTH_DOMAIN: 'medislot-dev.firebaseapp.com',
+      VITE_FIREBASE_PROJECT_ID: 'medislot-dev',
+      VITE_FIREBASE_APP_ID: '1:123456:web:abcdef',
+    });
+    expect(isWebFirebaseConfigured(configuredWeb)).toBe(true);
   });
 });

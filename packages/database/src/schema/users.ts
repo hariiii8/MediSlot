@@ -18,6 +18,7 @@ export const users = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     firebaseUid: varchar('firebase_uid', { length: 128 }),
     email: varchar('email', { length: 320 }),
+    emailVerified: boolean('email_verified').notNull().default(false),
     phoneNumber: varchar('phone_number', { length: 20 }),
     displayName: varchar('display_name', { length: 160 }).notNull(),
     avatarUrl: text('avatar_url'),

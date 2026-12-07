@@ -11,6 +11,7 @@ import {
   patientProfiles,
   staffMemberships,
   tokenFeePolicies,
+  userActiveContexts,
   users,
 } from './schema/index.js';
 
@@ -19,6 +20,10 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   doctorProfile: one(doctorProfiles, {
     fields: [users.id],
     references: [doctorProfiles.userId],
+  }),
+  activeContext: one(userActiveContexts, {
+    fields: [users.id],
+    references: [userActiveContexts.userId],
   }),
   staffMemberships: many(staffMemberships, { relationName: 'staff_user' }),
   grantedStaffMemberships: many(staffMemberships, { relationName: 'staff_granter' }),
@@ -172,5 +177,20 @@ export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
   hospital: one(hospitals, {
     fields: [auditLogs.hospitalId],
     references: [hospitals.id],
+  }),
+}));
+
+export const userActiveContextsRelations = relations(userActiveContexts, ({ one }) => ({
+  user: one(users, {
+    fields: [userActiveContexts.userId],
+    references: [users.id],
+  }),
+  hospital: one(hospitals, {
+    fields: [userActiveContexts.hospitalId],
+    references: [hospitals.id],
+  }),
+  branch: one(hospitalBranches, {
+    fields: [userActiveContexts.branchId],
+    references: [hospitalBranches.id],
   }),
 }));

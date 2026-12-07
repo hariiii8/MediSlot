@@ -33,9 +33,9 @@ Legend: `Own` = own records only | `Tenant` = own `hospital_id` only | `Branch` 
 
 ---
 
-## 3. Backend Enforcement Rules
+## 3. Backend Enforcement Rules (Implemented in M2)
 
-1. **Middleware Chain (M2+):** `authenticateFirebaseToken` -> `resolveUserAndMemberships` -> `requireRole(...)` -> `enforceHospitalTenantScope()`.
-2. **Never Trust Client Role Claims:** Role checks read from verified PostgreSQL `staff_memberships` and `users.is_platform_super_admin`, never from request payloads or custom headers.
-3. **Self-Escalation Prevention:** Implemented in `createStaffMembershipInputSchema` (`actorUserId !== userId` check in `@medislot/database`) and enforced at API endpoints in M2+: any endpoint modifying `staff_memberships` rejects self-assignment, rejects `PLATFORM_SUPER_ADMIN` grants, and requires `actor.hospital_id === target.hospital_id`.
-4. **Tenant Data Access Guard (M1 Foundation):** `createHospitalScopedQueries(db, tenantContext)` and `assertTenantOwnership()` in `@medislot/database` scope all hospital queries by `tenantContext.hospitalId` and complement PostgreSQL composite FKs on `(branch_id, hospital_id)` and `(hospital_department_id, hospital_id)`.
+1. **Middleware Chain (`apps/api/src/middleware/auth.ts`):** `requireAuthentication` (verifies Firebase ID token via `FirebaseTokenVerifier`, syncs PostgreSQL `users`, checks `accountStatus === 'ACTIVE'`, hydrates `req.auth`) -> `requirePlatformSuperAdmin` / `requireHospitalMembership` / `requireHospitalRole(...)` / `requireDoctorAccess` / `requirePatientAccess`.
+2. **Never Trust Client Role Claims:** Role checks read strictly from PostgreSQL `staff_memberships`, `doctor_profiles`/`doctor_branch_assignments`, `patient_profiles`, and `users.is_platform_super_admin`. Every authenticated user is **not** automatically assumed to be a patient.
+3. **Self-Escalation Prevention:** `createStaffMembershipInputSchema` rejects `actorUserId === userId`, no HTTP route permits arbitrary role or super-admin promotion, and initial Platform Super Admin bootstrap is restricted to the server-side CLI script (`bootstrap:super-admin`).
+4. **Tenant Data Access Guard:** `requireHospitalMembership` validates target `hospitalId` against active `staff_memberships` and attaches a verified `TenantContext` backed by `assertTenantOwnership()` and `createHospitalScopedQueries(db, tenantContext)`.

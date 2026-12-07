@@ -3,13 +3,19 @@ import express from 'express';
 import helmet from 'helmet';
 import type { ApiEnv } from '@medislot/config';
 import { createDatabaseClient, type DatabaseClient } from '@medislot/database';
+import type { AuthRepository } from './auth/auth-repository.js';
+import { createDrizzleAuthRepository } from './auth/drizzle-auth-repository.js';
+import { createFirebaseTokenVerifier, type FirebaseTokenVerifier } from './auth/token-verifier.js';
 import { createLogger } from './lib/logger.js';
 import { createErrorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { requestContextMiddleware } from './middleware/request-context.js';
+import { createAuthRouter } from './routes/auth.js';
 import { createHealthRouter } from './routes/health.js';
 
 export interface CreateAppOptions {
   readonly databaseClient?: DatabaseClient | null;
+  readonly tokenVerifier?: FirebaseTokenVerifier;
+  readonly authRepository?: AuthRepository | null;
 }
 
 export function createApp(env: ApiEnv, options: CreateAppOptions = {}) {
@@ -29,6 +35,15 @@ export function createApp(env: ApiEnv, options: CreateAppOptions = {}) {
           })
         : null;
 
+  const tokenVerifier = options.tokenVerifier ?? createFirebaseTokenVerifier(env, logger);
+
+  const authRepository =
+    options.authRepository !== undefined
+      ? options.authRepository
+      : databaseClient
+        ? createDrizzleAuthRepository(databaseClient.db)
+        : null;
+
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(
@@ -41,9 +56,10 @@ export function createApp(env: ApiEnv, options: CreateAppOptions = {}) {
   app.use(requestContextMiddleware);
 
   app.use(env.API_PREFIX, createHealthRouter(env, databaseClient));
+  app.use(`${env.API_PREFIX}/auth`, createAuthRouter({ env, tokenVerifier, authRepository }));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));
 
-  return { app, logger, databaseClient };
+  return { app, logger, databaseClient, tokenVerifier, authRepository };
 }

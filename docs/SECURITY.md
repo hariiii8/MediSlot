@@ -1,53 +1,45 @@
 # MediSlot — Security Architecture (`SECURITY.md`)
 
-## 1. Authentication Strategy (Planned — Milestone 2)
+## 1. Authentication Strategy (Implemented — Milestone 2)
 
-- **Identity Provider:** Firebase Authentication supporting **Phone OTP** and **Google Sign-In** across web and mobile clients.
-- **Server-Side Token Verification:** Clients include a short-lived Firebase ID token (`Authorization: Bearer <idToken>`). `apps/api` verifies every token using the Firebase Admin SDK (`verifyIdToken(token, checkRevoked = true)`).
-- **Zero Trust in Client Claims:** The backend resolves internal user identity, `StaffMembership`, and roles from PostgreSQL after verifying the Firebase `uid`. Client-supplied `userId`, `role`, or `hospitalId` headers/body fields are never trusted as authorization proof.
-
----
-
-## 2. Authorization & Role Escalation Prevention
-
-- **Backend-Enforced RBAC:** Every protected route declares required permissions and scope (`PATIENT`, `HOSPITAL_TENANT`, or `PLATFORM`).
-- **No Self-Elevation:** Users cannot assign or upgrade their own roles. Only a `PLATFORM_SUPER_ADMIN` can approve/suspend hospitals or bootstrap a hospital's initial `HOSPITAL_ADMIN`. A `HOSPITAL_ADMIN` can assign staff roles strictly within their own `hospital_id` and can never grant `PLATFORM_SUPER_ADMIN`.
-- **Fail-Closed Defaults:** Unmapped routes return `404`; routes missing explicit auth/permission middleware fail closed with `401 Unauthorized` or `403 Forbidden`.
+- **Identity Provider:** Firebase Authentication supporting **Phone OTP** (Indian E.164 `+91` numbers with Firebase reCAPTCHA protection) and **Google Sign-In** across web and future mobile clients.
+- **No Browser Token Storage:** `apps/web` relies exclusively on Firebase SDK-managed persistence and calls `user.getIdToken()` in memory; application code never writes Firebase ID tokens or refresh tokens to `localStorage`, `sessionStorage`, or IndexedDB.
+- **Server-Side Token Verification (`apps/api/src/auth/token-verifier.ts`):** Clients attach `Authorization: Bearer <idToken>`. `apps/api` verifies signature, issuer, audience, expiry, and revocation (`FIREBASE_CHECK_REVOKED=true`) via Firebase Admin SDK (`verifyIdToken`), supporting Application Default Credentials (`FIREBASE_USE_ADC`), environment service-account credentials, or `FIREBASE_AUTH_EMULATOR_HOST`.
+- **Zero Trust in Client Claims:** The backend resolves internal user identity, `staff_memberships`, `doctor_profiles`, `patient_profiles`, and `is_platform_super_admin` strictly from PostgreSQL after verifying the Firebase `uid`. Client-supplied `userId`, `role`, `hospitalId`, or super-admin flags/headers are ignored.
 
 ---
 
-## 3. Multi-Tenant Isolation
+## 2. User Synchronization & Account Linking Policy
 
-- **Mandatory Tenant Context (Implemented M1 Foundation):** `@medislot/database` provides `TenantContext`, `assertTenantOwnership()`, `withHospitalScope()`, and `createHospitalScopedQueries(db, context)` to require explicit `hospital_id` scoping on tenant queries.
-- **Database Composite Foreign-Key Guardrails (Implemented M1):** `branch_departments`, `doctor_branch_assignments`, `staff_memberships`, and `token_fee_policies` enforce composite foreign keys `(branch_id, hospital_id)` and `(hospital_department_id, hospital_id)` so cross-hospital references fail at the PostgreSQL constraint layer.
-- **PostgreSQL Row-Level Security (Evaluated for M2+):** Currently tenant isolation is enforced via composite FKs and application-layer `hospital_id` query scopes. Because `apps/api` connects via a single application pool, enabling PostgreSQL RLS (`CREATE POLICY ...`) with transaction-local `SET LOCAL app.current_hospital_id` will be evaluated in Milestone 2/3 as defense-in-depth alongside authenticated request context.
-- **What Remains for M2+:** Authenticated Firebase ID token verification, middleware-driven `TenantContext` hydration from PostgreSQL `staff_memberships`, and HTTP route-level enforcement (`403 TENANT_ISOLATION_VIOLATION`).
-- **Patient Data Boundary:** Patients can read only their own profile, their own `appointment_tokens`, and public hospital/doctor directory listings.
+- **Idempotent Sync (`apps/api/src/auth/drizzle-auth-repository.ts`):** Runs inside a PostgreSQL transaction:
+  - Matches existing `users.firebase_uid` first and reuses the MediSlot account without duplicating rows.
+  - Pre-provisioned accounts (`firebase_uid IS NULL`) may link atomically **only** on Firebase-verified `phone_number` or `email` where `email_verified === true`.
+  - Unverified emails (`email_verified === false`) never auto-link or overwrite existing accounts.
+  - Conflicting verified identifiers across distinct Firebase UIDs return `409 ACCOUNT_LINKING_CONFLICT` instead of merging accounts automatically.
+- **Account Status Enforcement:** Non-`ACTIVE` accounts (`SUSPENDED`, `INACTIVE`, `PENDING_VERIFICATION`) are rejected with `403 ACCOUNT_DISABLED`.
 
 ---
 
-## 4. Secrets Management & Environment Validation
+## 3. Authorization, Super Admin & Role Escalation Prevention
+
+- **Backend-Enforced RBAC (`apps/api/src/middleware/auth.ts`):** Reusable guards (`requireAuthentication`, `requirePlatformSuperAdmin`, `requireHospitalMembership`, `requireHospitalRole`, `requireDoctorAccess`, `requirePatientAccess`) enforce identity and database-backed permissions on every protected route.
+- **No Self-Elevation:** No HTTP endpoint accepts arbitrary role grants or self-promotion. Initial `PLATFORM_SUPER_ADMIN` provisioning uses the server-side CLI script (`apps/api/src/scripts/bootstrap-super-admin.ts`) gated by `PLATFORM_SUPER_ADMIN_BOOTSTRAP_FIREBASE_UID` and emits an immutable `audit_logs` entry (`PLATFORM_SUPER_ADMIN_PROVISIONED`).
+
+---
+
+## 4. Multi-Tenant Isolation
+
+- **Server-Validated Context (`user_active_contexts`):** `POST /api/v1/auth/context` verifies active `staff_memberships` or `doctor_branch_assignments` (and branch ownership) before persisting context, and `GET /api/v1/auth/me` re-validates membership on read.
+- **Mandatory Tenant Context (`@medislot/database`):** `TenantContext`, `assertTenantOwnership()`, `withHospitalScope()`, and `createHospitalScopedQueries(db, context)` require explicit `hospital_id` scoping on tenant queries.
+- **Database Composite Foreign-Key Guardrails:** `branch_departments`, `doctor_branch_assignments`, `staff_memberships`, `token_fee_policies`, and `user_active_contexts` enforce composite foreign keys `(branch_id, hospital_id)` and `(hospital_department_id, hospital_id)`.
+- **Remaining Limitations (PostgreSQL RLS):** PostgreSQL Row-Level Security (`CREATE POLICY ...` with transaction-local `SET LOCAL app.current_hospital_id`) is not yet enabled; tenant isolation currently relies on application-layer middleware + `createHospitalScopedQueries` + PostgreSQL composite FKs.
+
+---
+
+## 5. Secrets Management, Rate Limiting & Observability
 
 - **No Secrets in Source Control:** `.gitignore` blocks `.env`, `.env.*` (except `.env.example`), `*.pem`, `*.key`, `*.p12`, and Firebase service-account JSON files.
-- **Startup Validation:** `@medislot/config` validates environment variables via Zod (`parseApiEnv`, `parseWebEnv`) at boot, including `DATABASE_URL` protocol validation (required in `production`) and `DATABASE_SSL`. Validation errors identify only missing/invalid field names and never echo raw secret values.
-- **Connection String Redaction:** `packages/database/src/client.ts` masks `postgresql://...` URIs in pool errors and health-check diagnostics before returning or logging.
-- **Frontend Bundle Isolation:** `apps/web` accepts only `VITE_*` variables. Database URLs, Firebase Admin private keys, and Razorpay secrets (`RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`) are strictly backend-only.
-
----
-
-## 5. Audit Logging & Observability
-
-- **Structured Logging:** `apps/api` uses Pino structured JSON logging with automatic redaction (`authorization`, `cookie`, `password`, `token`, `secret`, `privateKey`) and per-request correlation via `x-request-id`.
-- **Security Audit Trail (Schema & Writer Implemented M1):** `audit_logs` is append-only (`appendAuditLog()` in `@medislot/database` sanitizes secret/token metadata keys and exposes no update/delete methods). Event emission hooks will be wired to workflows in M2+:
-  - Hospital onboarding approvals, rejections, suspensions, and reactivations.
-  - Staff role grants, updates, and revocations.
-  - Manual queue overrides, cancellations, and token booking fee refunds.
-  - Cross-tenant access violation attempts.
-
----
-
-## 6. Data Protection & Payment Integrity
-
-- **HTTP Hardening:** `helmet` security headers, `x-powered-by` disabled, explicit CORS origin allowlist (`CORS_ALLOWED_ORIGINS`), and `1mb` JSON payload limit.
-- **SQL Injection Protection:** Parameterized queries exclusively via Drizzle ORM.
-- **Payment Security (M4+):** Razorpay webhook payloads verified via HMAC-SHA256 using `RAZORPAY_WEBHOOK_SECRET` and idempotency keys. Only `tokenBookingFee` transactions are ever initiated through Razorpay.
+- **Startup Validation:** `@medislot/config` validates backend env (`DATABASE_URL`, `FIREBASE_*`, `AUTH_RATE_LIMIT_*`) and frontend `VITE_*` env separately without echoing raw secrets.
+- **Auth Rate Limiting:** `/api/v1/auth/*` endpoints apply `express-rate-limit` (`AUTH_RATE_LIMIT_WINDOW_MS`, `AUTH_RATE_LIMIT_MAX_REQUESTS`), returning `429 RATE_LIMIT_EXCEEDED`.
+- **Structured Logging & Audit Trail:** Pino redacts `authorization`, `cookie`, `password`, `token`, `secret`, and `privateKey`; `audit_logs` records `HOSPITAL_CONTEXT_SELECTED`, `HOSPITAL_CONTEXT_CLEARED`, and `PLATFORM_SUPER_ADMIN_PROVISIONED` append-only.
+- **HTTP Hardening:** `helmet`, `x-powered-by` disabled, explicit `CORS_ALLOWED_ORIGINS`, `1mb` JSON limit, parameterized Drizzle queries.

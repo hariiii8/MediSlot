@@ -8,6 +8,13 @@
       "when": 1796634825261,
       "tag": "0000_right_mystique",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796636211448,
+      "tag": "0001_real_legion",
+      "breakpoints": true
     }
   ]
 }

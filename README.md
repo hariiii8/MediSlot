@@ -2,7 +2,7 @@
 
 **MediSlot** is a multi-hospital appointment token booking and hospital queue management platform connecting patients with hospitals, branches, departments, and doctors.
 
-> **Current Stage:** Milestone 1 (PostgreSQL Database Architecture & Foundation)
+> **Current Stage:** Milestone 2 (Firebase Authentication, Phone OTP, Google Sign-In & Backend Authorization)
 
 ---
 
@@ -45,17 +45,17 @@ MediSlot/
 
 ---
 
-## Getting Started (Milestone 1)
+## Getting Started (Milestone 2)
 
 1. Install dependencies:
    ```bash
    npm install
    ```
-2. Copy `.env.example` to `.env` and configure `DATABASE_URL` when connecting to PostgreSQL:
+2. Copy `.env.example` to `.env` and configure `DATABASE_URL` + Firebase credentials (`VITE_FIREBASE_*` and `FIREBASE_*` / `FIREBASE_USE_ADC`):
    ```bash
    cp .env.example .env
    ```
-3. (Optional) Start local PostgreSQL via Docker Compose and apply migrations:
+3. Start local PostgreSQL via Docker Compose and apply migrations:
    ```bash
    docker compose up -d postgres
    npm run db:migrate
@@ -70,8 +70,21 @@ MediSlot/
    ```
 5. Run development servers:
    ```bash
-   npm run dev:api   # Starts API on http://localhost:4000/api/v1/health (/health/db)
-   npm run dev:web   # Starts Web foundation on http://localhost:5173
+   npm run dev:api   # Starts API on http://localhost:4000/api/v1 (/health, /auth/*)
+   npm run dev:web   # Starts Web Frosted Glass Sign-In on http://localhost:5173
+   ```
+
+### Firebase Console Setup Guide
+
+1. Create or select a project in the [Firebase Console](https://console.firebase.google.com/).
+2. Navigate to **Authentication → Sign-in method** and enable **Phone** and **Google** providers.
+3. Under **Authentication → Settings → Authorized domains**, add `localhost` (for local dev) and your production web domain(s).
+4. For **Phone Authentication**, verify reCAPTCHA Enterprise / invisible reCAPTCHA works on your authorized domains; add Firebase test phone numbers for non-SMS QA if needed.
+5. Register a **Web App** in Project Settings and copy the public SDK config into `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, and `VITE_FIREBASE_MESSAGING_SENDER_ID`.
+6. For the backend (`apps/api`), either configure **Application Default Credentials** (`FIREBASE_USE_ADC=true` + `FIREBASE_PROJECT_ID`) in production or set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY` in `.env` (never commit service-account JSON files).
+7. To provision the first Platform Super Admin after signing in once via Firebase:
+   ```bash
+   PLATFORM_SUPER_ADMIN_BOOTSTRAP_FIREBASE_UID=<uid> npm run bootstrap:super-admin --workspace=@medislot/api
    ```
 
 ---

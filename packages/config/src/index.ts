@@ -2,6 +2,8 @@ export {
   APP_ENVIRONMENTS,
   LOG_LEVELS,
   EnvValidationError,
+  isApiFirebaseConfigured,
+  isWebFirebaseConfigured,
   parseApiEnv,
   parseWebEnv,
   type ApiEnv,

@@ -1,6 +1,6 @@
 # MediSlot — Database Design & Schema Architecture (`DATABASE_DESIGN.md`)
 
-> **Milestone 1 Status:** Core multi-tenant PostgreSQL schema, Drizzle ORM relations, Zod input validation, tenant-scoped query helpers, and initial SQL migration (`packages/database/drizzle/0000_right_mystique.sql`) are implemented and verified against a local PostgreSQL 16 Docker instance.
+> **Milestone 2 Status:** Added incremental migration [0001_real_legion.sql](file:///c:/Users/Admin/OneDrive/Desktop/MediSlot/packages/database/drizzle/0001_real_legion.sql) (`users.email_verified` and `user_active_contexts`) to support verified-email account-linking rules and server-persisted hospital context selection.
 
 ---
 

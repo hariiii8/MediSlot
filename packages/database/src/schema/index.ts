@@ -7,4 +7,5 @@ export * from './departments.js';
 export * from './doctors.js';
 export * from './staff.js';
 export * from './token-fees.js';
+export * from './user-contexts.js';
 export * from './audit-logs.js';

@@ -30,6 +30,7 @@ describe('MediSlot PostgreSQL Schema & Constraints', () => {
     schema.doctorBranchAssignments,
     schema.staffMemberships,
     schema.tokenFeePolicies,
+    schema.userActiveContexts,
     schema.auditLogs,
   ];
 
@@ -47,6 +48,7 @@ describe('MediSlot PostgreSQL Schema & Constraints', () => {
       'doctor_branch_assignments',
       'staff_memberships',
       'token_fee_policies',
+      'user_active_contexts',
       'audit_logs',
     ]);
 
