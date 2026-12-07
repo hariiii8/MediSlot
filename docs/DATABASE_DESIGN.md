@@ -1,6 +1,6 @@
 # MediSlot — Database Design & Schema Architecture (`DATABASE_DESIGN.md`)
 
-> **Milestone 2 Status:** Added incremental migration [0001_real_legion.sql](file:///c:/Users/Admin/OneDrive/Desktop/MediSlot/packages/database/drizzle/0001_real_legion.sql) (`users.email_verified` and `user_active_contexts`) to support verified-email account-linking rules and server-persisted hospital context selection.
+> **Milestone 3 Status:** Added incremental migration [0002_overrated_franklin_richards.sql](file:///c:/Users/Admin/OneDrive/Desktop/MediSlot/packages/database/drizzle/0002_overrated_franklin_richards.sql) (`18` total public tables): hospital onboarding application fields + normalized registration uniqueness (`hospitals_registration_number_norm_uq`), `hospital_verification_events`, `staff_invitations`, `branch_holidays`, doctor profile contact/fullName fields, `doctor_schedules`, and `doctor_schedule_exceptions`. Applied and verified against live PostgreSQL (`drizzle.__drizzle_migrations` rows 1–3).
 
 ---
 

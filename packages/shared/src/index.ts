@@ -47,3 +47,5 @@ export {
   type VerifiedDoctorSummary,
   type VerifiedHospitalMembershipSummary,
 } from './auth.js';
+
+export * from './hospital-management.js';

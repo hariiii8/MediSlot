@@ -2,13 +2,18 @@ import { relations } from 'drizzle-orm';
 import {
   auditLogs,
   branchDepartments,
+  branchHolidays,
   departmentCatalog,
   doctorBranchAssignments,
   doctorProfiles,
+  doctorScheduleExceptions,
+  doctorSchedules,
   hospitalBranches,
   hospitalDepartments,
   hospitals,
+  hospitalVerificationEvents,
   patientProfiles,
+  staffInvitations,
   staffMemberships,
   tokenFeePolicies,
   userActiveContexts,
@@ -27,7 +32,11 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   }),
   staffMemberships: many(staffMemberships, { relationName: 'staff_user' }),
   grantedStaffMemberships: many(staffMemberships, { relationName: 'staff_granter' }),
-  verifiedHospitals: many(hospitals),
+  verifiedHospitals: many(hospitals, { relationName: 'hospital_verifier' }),
+  submittedHospitals: many(hospitals, { relationName: 'hospital_applicant' }),
+  hospitalVerificationEvents: many(hospitalVerificationEvents),
+  sentInvitations: many(staffInvitations, { relationName: 'invitation_sender' }),
+  acceptedInvitations: many(staffInvitations, { relationName: 'invitation_acceptor' }),
   createdTokenFeePolicies: many(tokenFeePolicies),
   auditEvents: many(auditLogs),
 }));
@@ -40,15 +49,26 @@ export const patientProfilesRelations = relations(patientProfiles, ({ one }) => 
 }));
 
 export const hospitalsRelations = relations(hospitals, ({ one, many }) => ({
+  applicant: one(users, {
+    fields: [hospitals.applicantUserId],
+    references: [users.id],
+    relationName: 'hospital_applicant',
+  }),
   verifiedBy: one(users, {
     fields: [hospitals.verifiedByUserId],
     references: [users.id],
+    relationName: 'hospital_verifier',
   }),
+  verificationEvents: many(hospitalVerificationEvents),
   branches: many(hospitalBranches),
+  branchHolidays: many(branchHolidays),
   departments: many(hospitalDepartments),
   branchDepartments: many(branchDepartments),
   doctorAssignments: many(doctorBranchAssignments),
+  doctorSchedules: many(doctorSchedules),
+  doctorScheduleExceptions: many(doctorScheduleExceptions),
   staffMemberships: many(staffMemberships),
+  staffInvitations: many(staffInvitations),
   tokenFeePolicies: many(tokenFeePolicies),
   auditLogs: many(auditLogs),
 }));
@@ -58,9 +78,11 @@ export const hospitalBranchesRelations = relations(hospitalBranches, ({ one, man
     fields: [hospitalBranches.hospitalId],
     references: [hospitals.id],
   }),
+  holidays: many(branchHolidays),
   branchDepartments: many(branchDepartments),
   doctorAssignments: many(doctorBranchAssignments),
   staffMemberships: many(staffMemberships),
+  staffInvitations: many(staffInvitations),
   tokenFeePolicies: many(tokenFeePolicies),
 }));
 
@@ -106,22 +128,95 @@ export const doctorProfilesRelations = relations(doctorProfiles, ({ one, many })
   tokenFeePolicies: many(tokenFeePolicies),
 }));
 
-export const doctorBranchAssignmentsRelations = relations(doctorBranchAssignments, ({ one }) => ({
+export const doctorBranchAssignmentsRelations = relations(
+  doctorBranchAssignments,
+  ({ one, many }) => ({
+    hospital: one(hospitals, {
+      fields: [doctorBranchAssignments.hospitalId],
+      references: [hospitals.id],
+    }),
+    branch: one(hospitalBranches, {
+      fields: [doctorBranchAssignments.branchId],
+      references: [hospitalBranches.id],
+    }),
+    hospitalDepartment: one(hospitalDepartments, {
+      fields: [doctorBranchAssignments.hospitalDepartmentId],
+      references: [hospitalDepartments.id],
+    }),
+    doctor: one(doctorProfiles, {
+      fields: [doctorBranchAssignments.doctorId],
+      references: [doctorProfiles.id],
+    }),
+    schedules: many(doctorSchedules),
+    scheduleExceptions: many(doctorScheduleExceptions),
+  }),
+);
+
+export const branchHolidaysRelations = relations(branchHolidays, ({ one }) => ({
   hospital: one(hospitals, {
-    fields: [doctorBranchAssignments.hospitalId],
+    fields: [branchHolidays.hospitalId],
     references: [hospitals.id],
   }),
   branch: one(hospitalBranches, {
-    fields: [doctorBranchAssignments.branchId],
+    fields: [branchHolidays.branchId],
     references: [hospitalBranches.id],
   }),
-  hospitalDepartment: one(hospitalDepartments, {
-    fields: [doctorBranchAssignments.hospitalDepartmentId],
-    references: [hospitalDepartments.id],
+}));
+
+export const doctorSchedulesRelations = relations(doctorSchedules, ({ one }) => ({
+  hospital: one(hospitals, {
+    fields: [doctorSchedules.hospitalId],
+    references: [hospitals.id],
   }),
-  doctor: one(doctorProfiles, {
-    fields: [doctorBranchAssignments.doctorId],
-    references: [doctorProfiles.id],
+  assignment: one(doctorBranchAssignments, {
+    fields: [doctorSchedules.doctorBranchAssignmentId],
+    references: [doctorBranchAssignments.id],
+  }),
+}));
+
+export const doctorScheduleExceptionsRelations = relations(doctorScheduleExceptions, ({ one }) => ({
+  hospital: one(hospitals, {
+    fields: [doctorScheduleExceptions.hospitalId],
+    references: [hospitals.id],
+  }),
+  assignment: one(doctorBranchAssignments, {
+    fields: [doctorScheduleExceptions.doctorBranchAssignmentId],
+    references: [doctorBranchAssignments.id],
+  }),
+}));
+
+export const hospitalVerificationEventsRelations = relations(
+  hospitalVerificationEvents,
+  ({ one }) => ({
+    hospital: one(hospitals, {
+      fields: [hospitalVerificationEvents.hospitalId],
+      references: [hospitals.id],
+    }),
+    actor: one(users, {
+      fields: [hospitalVerificationEvents.actorUserId],
+      references: [users.id],
+    }),
+  }),
+);
+
+export const staffInvitationsRelations = relations(staffInvitations, ({ one }) => ({
+  hospital: one(hospitals, {
+    fields: [staffInvitations.hospitalId],
+    references: [hospitals.id],
+  }),
+  branch: one(hospitalBranches, {
+    fields: [staffInvitations.branchId],
+    references: [hospitalBranches.id],
+  }),
+  invitedBy: one(users, {
+    fields: [staffInvitations.invitedByUserId],
+    references: [users.id],
+    relationName: 'invitation_sender',
+  }),
+  acceptedBy: one(users, {
+    fields: [staffInvitations.acceptedByUserId],
+    references: [users.id],
+    relationName: 'invitation_acceptor',
   }),
 }));
 

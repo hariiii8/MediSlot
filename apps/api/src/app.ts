@@ -9,8 +9,12 @@ import { createFirebaseTokenVerifier, type FirebaseTokenVerifier } from './auth/
 import { createLogger } from './lib/logger.js';
 import { createErrorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { requestContextMiddleware } from './middleware/request-context.js';
+import { createAdminRouter } from './routes/admin.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createHealthRouter } from './routes/health.js';
+import { createHospitalManagementRouter } from './routes/hospital-management.js';
+import { createInvitationsRouter } from './routes/invitations.js';
+import { createOnboardingRouter } from './routes/onboarding.js';
 
 export interface CreateAppOptions {
   readonly databaseClient?: DatabaseClient | null;
@@ -55,8 +59,18 @@ export function createApp(env: ApiEnv, options: CreateAppOptions = {}) {
   app.use(express.json({ limit: '1mb' }));
   app.use(requestContextMiddleware);
 
+  const routerDeps = {
+    db: databaseClient?.db ?? null,
+    tokenVerifier,
+    authRepository,
+  };
+
   app.use(env.API_PREFIX, createHealthRouter(env, databaseClient));
   app.use(`${env.API_PREFIX}/auth`, createAuthRouter({ env, tokenVerifier, authRepository }));
+  app.use(`${env.API_PREFIX}/onboarding`, createOnboardingRouter(routerDeps));
+  app.use(`${env.API_PREFIX}/invitations`, createInvitationsRouter(routerDeps));
+  app.use(`${env.API_PREFIX}/admin`, createAdminRouter(routerDeps));
+  app.use(`${env.API_PREFIX}/hospitals`, createHospitalManagementRouter(routerDeps));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

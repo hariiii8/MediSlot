@@ -3,31 +3,70 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { BrandMark } from './components/BrandMark';
+import { WorkspaceLayout } from './components/WorkspaceLayout';
+import { AcceptInvitationPage } from './pages/AcceptInvitationPage';
 import { AccountSessionPage } from './pages/AccountSessionPage';
+import { HospitalWorkspacePage } from './pages/HospitalWorkspacePage';
+import { OnboardingPage } from './pages/OnboardingPage';
 import { SignInPage } from './pages/SignInPage';
+import { SuperAdminPage } from './pages/SuperAdminPage';
 
 function AppRoutes(): ReactElement {
   const { status } = useAuth();
 
   return (
-    <Routes>
-      <Route
-        path="/sign-in"
-        element={status === 'authenticated' ? <Navigate to="/account" replace /> : <SignInPage />}
-      />
-      <Route
-        path="/account"
-        element={
-          <ProtectedRoute>
-            <AccountSessionPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="*"
-        element={<Navigate to={status === 'authenticated' ? '/account' : '/sign-in'} replace />}
-      />
-    </Routes>
+    <WorkspaceLayout>
+      <Routes>
+        <Route
+          path="/sign-in"
+          element={status === 'authenticated' ? <Navigate to="/account" replace /> : <SignInPage />}
+        />
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <AccountSessionPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/onboarding"
+          element={
+            <ProtectedRoute>
+              <OnboardingPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/invitations/accept"
+          element={
+            <ProtectedRoute>
+              <AcceptInvitationPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute requiredRoles={['PLATFORM_SUPER_ADMIN']}>
+              <SuperAdminPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/hospital"
+          element={
+            <ProtectedRoute requiredRoles={['HOSPITAL_ADMIN', 'HOSPITAL_MANAGER']}>
+              <HospitalWorkspacePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="*"
+          element={<Navigate to={status === 'authenticated' ? '/account' : '/sign-in'} replace />}
+        />
+      </Routes>
+    </WorkspaceLayout>
   );
 }
 
@@ -36,12 +75,12 @@ export function AppShell(): ReactElement {
 
   return (
     <div className="ms-canvas px-4 py-6 sm:px-8" data-theme={darkMode ? 'dark' : 'light'}>
-      <header className="ms-glass-nav mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5">
+      <header className="ms-glass-nav mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
         <div className="flex items-center gap-3">
           <BrandMark size={34} />
           <div>
             <span className="text-lg font-bold tracking-tight">MediSlot</span>
-            <span className="ml-2 text-xs opacity-75">Milestone 2 Auth</span>
+            <span className="ml-2 text-xs opacity-75">Hospital Management Platform</span>
           </div>
         </div>
         <button

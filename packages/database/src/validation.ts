@@ -112,6 +112,8 @@ const REDACTED_AUDIT_KEYS = new Set([
   'password',
   'token',
   'idtoken',
+  'invitationtoken',
+  'tokenhash',
   'secret',
   'privatekey',
   'otp',

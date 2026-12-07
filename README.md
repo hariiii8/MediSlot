@@ -2,7 +2,7 @@
 
 **MediSlot** is a multi-hospital appointment token booking and hospital queue management platform connecting patients with hospitals, branches, departments, and doctors.
 
-> **Current Stage:** Milestone 2 (Firebase Authentication, Phone OTP, Google Sign-In & Backend Authorization)
+> **Current Stage:** Milestone 3 (Complete Hospital Onboarding, Verification & Management Ecosystem)
 
 ---
 
@@ -92,6 +92,7 @@ MediSlot/
 ## Architecture & Planning Documentation
 
 - [System Architecture](docs/ARCHITECTURE.md)
+- [REST API Reference](docs/API.md)
 - [Preliminary Database Design](docs/DATABASE_DESIGN.md)
 - [Security Architecture](docs/SECURITY.md)
 - [Business Rules](docs/BUSINESS_RULES.md)

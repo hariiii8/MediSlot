@@ -9,6 +9,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -26,12 +27,16 @@ export const doctorProfiles = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
+    fullName: varchar('full_name', { length: 160 }).notNull().default('Doctor'),
     registrationNumber: varchar('registration_number', { length: 100 }).notNull(),
     qualifications: jsonb('qualifications').$type<string[]>().notNull().default([]),
     specialties: jsonb('specialties').$type<string[]>().notNull().default([]),
     biography: text('biography'),
     experienceYears: integer('experience_years').notNull().default(0),
     profileImageUrl: text('profile_image_url'),
+    contactEmail: varchar('contact_email', { length: 320 }),
+    contactPhone: varchar('contact_phone', { length: 20 }),
+    verificationNotes: text('verification_notes'),
     professionalStatus: doctorProfessionalStatusEnum('professional_status')
       .notNull()
       .default('ACTIVE'),
@@ -41,8 +46,10 @@ export const doctorProfiles = pgTable(
   (table) => [
     uniqueIndex('doctor_profiles_user_id_uq').on(table.userId),
     uniqueIndex('doctor_profiles_registration_number_uq').on(table.registrationNumber),
+    uniqueIndex('doctor_profiles_reg_norm_uq').on(sql`upper(trim(${table.registrationNumber}))`),
     index('doctor_profiles_status_idx').on(table.professionalStatus),
     check('doctor_profiles_experience_nonneg_chk', sql`${table.experienceYears} >= 0`),
+    check('doctor_profiles_full_name_nonempty_chk', sql`char_length(trim(${table.fullName})) > 0`),
   ],
 );
 
@@ -80,6 +87,7 @@ export const doctorBranchAssignments = pgTable(
       columns: [table.hospitalDepartmentId, table.hospitalId],
       foreignColumns: [hospitalDepartments.id, hospitalDepartments.hospitalId],
     }).onDelete('restrict'),
+    unique('doctor_branch_assignments_id_hospital_uq').on(table.id, table.hospitalId),
     uniqueIndex('doctor_branch_assignments_active_uq')
       .on(table.doctorId, table.branchId, table.hospitalDepartmentId)
       .where(sql`${table.isActive} = true`),

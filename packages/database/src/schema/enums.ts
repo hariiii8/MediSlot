@@ -48,3 +48,30 @@ export const membershipStatusEnum = pgEnum('membership_status', [
 ]);
 
 export const currencyEnum = pgEnum('currency_code', ['INR']);
+
+export const hospitalApplicationStatusEnum = pgEnum('hospital_application_status', [
+  'DRAFT',
+  'SUBMITTED',
+]);
+
+export const hospitalTypeEnum = pgEnum('hospital_type', [
+  'GENERAL_HOSPITAL',
+  'MULTI_SPECIALTY',
+  'SPECIALTY_CLINIC',
+  'DIAGNOSTIC_CENTER',
+  'MEDICAL_COLLEGE',
+]);
+
+export const invitationStatusEnum = pgEnum('invitation_status', [
+  'PENDING',
+  'ACCEPTED',
+  'REVOKED',
+  'EXPIRED',
+]);
+
+export const scheduleExceptionTypeEnum = pgEnum('schedule_exception_type', [
+  'LEAVE',
+  'HOLIDAY',
+  'UNAVAILABLE',
+  'OVERRIDE_HOURS',
+]);

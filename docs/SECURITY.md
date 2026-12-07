@@ -24,6 +24,8 @@
 
 - **Backend-Enforced RBAC (`apps/api/src/middleware/auth.ts`):** Reusable guards (`requireAuthentication`, `requirePlatformSuperAdmin`, `requireHospitalMembership`, `requireHospitalRole`, `requireDoctorAccess`, `requirePatientAccess`) enforce identity and database-backed permissions on every protected route.
 - **No Self-Elevation:** No HTTP endpoint accepts arbitrary role grants or self-promotion. Initial `PLATFORM_SUPER_ADMIN` provisioning uses the server-side CLI script (`apps/api/src/scripts/bootstrap-super-admin.ts`) gated by `PLATFORM_SUPER_ADMIN_BOOTSTRAP_FIREBASE_UID` and emits an immutable `audit_logs` entry (`PLATFORM_SUPER_ADMIN_PROVISIONED`).
+- **Verification & Operational Gate (M3):** Only `PLATFORM_SUPER_ADMIN` can approve, reject, suspend, or reactivate hospitals (`hospital_verification_events`). Operational management mutations under `/api/v1/hospitals/:hospitalId/*` enforce `hospital.verificationStatus === 'APPROVED'` (blocking `PENDING`, `REJECTED`, and `SUSPENDED` hospitals).
+- **Invitation Token Security (M3):** One-time tokens for `HOSPITAL_ADMIN` provisioning and staff invitations are generated with `crypto.randomBytes`, stored exclusively as SHA-256 hashes in `staff_invitations.token_hash`, never logged in Pino or `audit_logs`, and accepted only when the authenticated user's verified email or phone matches the invitation target.
 
 ---
 

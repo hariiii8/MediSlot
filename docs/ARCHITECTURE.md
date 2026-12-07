@@ -84,3 +84,4 @@ MediSlot/
 - **Real-Time Queue Integration (M5):** Socket.IO rooms follow `hospital:{hospitalId}:branch:{branchId}:queue:{queueId}` and authenticate during the socket handshake.
 - **Multi-Platform Strategy:** Because `apps/api` exposes platform-agnostic REST + WebSocket contracts and `@medislot/shared` contains pure TypeScript schemas/types, future Android, iOS, and Tablet apps (`apps/mobile`) reuse the exact same API and validation contracts without duplicating server logic.
 - **Auth & Context API (M2):** `GET /api/v1/auth/status` (public readiness check), `GET /api/v1/auth/me` (verified MediSlot identity, roles, and active hospital context), `POST /api/v1/auth/context` (server-validated hospital/branch context selection), and `POST /api/v1/auth/context/clear`.
+- **Hospital Onboarding, Governance & Management API (M3):** See [API.md](API.md) for `/api/v1/onboarding/*`, `/api/v1/invitations/accept`, `/api/v1/admin/*`, and `/api/v1/hospitals/:hospitalId/*`.
