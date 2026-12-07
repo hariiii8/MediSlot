@@ -18,8 +18,10 @@
 
 ## 3. Multi-Tenant Isolation
 
-- **Mandatory Tenant Context:** All hospital-scoped endpoints derive `hospitalId` from the verified membership record or validate that the requested `:hospitalId` matches the actor's active `StaffMembership`.
-- **Cross-Tenant Boundary:** Attempting to read or mutate another hospital's appointments, patient visit notes, staff, branches, or reports triggers a `403 TENANT_ISOLATION_VIOLATION` error and generates a security audit log entry.
+- **Mandatory Tenant Context (Implemented M1 Foundation):** `@medislot/database` provides `TenantContext`, `assertTenantOwnership()`, `withHospitalScope()`, and `createHospitalScopedQueries(db, context)` to require explicit `hospital_id` scoping on tenant queries.
+- **Database Composite Foreign-Key Guardrails (Implemented M1):** `branch_departments`, `doctor_branch_assignments`, `staff_memberships`, and `token_fee_policies` enforce composite foreign keys `(branch_id, hospital_id)` and `(hospital_department_id, hospital_id)` so cross-hospital references fail at the PostgreSQL constraint layer.
+- **PostgreSQL Row-Level Security (Evaluated for M2+):** Currently tenant isolation is enforced via composite FKs and application-layer `hospital_id` query scopes. Because `apps/api` connects via a single application pool, enabling PostgreSQL RLS (`CREATE POLICY ...`) with transaction-local `SET LOCAL app.current_hospital_id` will be evaluated in Milestone 2/3 as defense-in-depth alongside authenticated request context.
+- **What Remains for M2+:** Authenticated Firebase ID token verification, middleware-driven `TenantContext` hydration from PostgreSQL `staff_memberships`, and HTTP route-level enforcement (`403 TENANT_ISOLATION_VIOLATION`).
 - **Patient Data Boundary:** Patients can read only their own profile, their own `appointment_tokens`, and public hospital/doctor directory listings.
 
 ---
@@ -27,7 +29,8 @@
 ## 4. Secrets Management & Environment Validation
 
 - **No Secrets in Source Control:** `.gitignore` blocks `.env`, `.env.*` (except `.env.example`), `*.pem`, `*.key`, `*.p12`, and Firebase service-account JSON files.
-- **Startup Validation:** `@medislot/config` validates environment variables via Zod (`parseApiEnv`, `parseWebEnv`) at boot. Validation errors identify only missing/invalid field names and never echo raw secret values.
+- **Startup Validation:** `@medislot/config` validates environment variables via Zod (`parseApiEnv`, `parseWebEnv`) at boot, including `DATABASE_URL` protocol validation (required in `production`) and `DATABASE_SSL`. Validation errors identify only missing/invalid field names and never echo raw secret values.
+- **Connection String Redaction:** `packages/database/src/client.ts` masks `postgresql://...` URIs in pool errors and health-check diagnostics before returning or logging.
 - **Frontend Bundle Isolation:** `apps/web` accepts only `VITE_*` variables. Database URLs, Firebase Admin private keys, and Razorpay secrets (`RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`) are strictly backend-only.
 
 ---
@@ -35,7 +38,7 @@
 ## 5. Audit Logging & Observability
 
 - **Structured Logging:** `apps/api` uses Pino structured JSON logging with automatic redaction (`authorization`, `cookie`, `password`, `token`, `secret`, `privateKey`) and per-request correlation via `x-request-id`.
-- **Security Audit Trail (M1+):** Append-only `audit_logs` records all sensitive mutations:
+- **Security Audit Trail (Schema & Writer Implemented M1):** `audit_logs` is append-only (`appendAuditLog()` in `@medislot/database` sanitizes secret/token metadata keys and exposes no update/delete methods). Event emission hooks will be wired to workflows in M2+:
   - Hospital onboarding approvals, rejections, suspensions, and reactivations.
   - Staff role grants, updates, and revocations.
   - Manual queue overrides, cancellations, and token booking fee refunds.

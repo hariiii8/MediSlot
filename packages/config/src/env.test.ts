@@ -18,10 +18,28 @@ describe('parseApiEnv', () => {
       API_PREFIX: '/api/v1',
       CORS_ALLOWED_ORIGINS: 'https://medislot.in, https://admin.medislot.in',
       LOG_LEVEL: 'warn',
+      DATABASE_URL: 'postgresql://user:pass@localhost:5432/medislot_prod',
     });
     expect(env.NODE_ENV).toBe('production');
     expect(env.API_PORT).toBe(8080);
     expect(env.CORS_ALLOWED_ORIGINS).toEqual(['https://medislot.in', 'https://admin.medislot.in']);
+  });
+
+  it('validates DATABASE_URL format and requires it in production mode', () => {
+    expect(() => parseApiEnv({ NODE_ENV: 'production' })).toThrow(EnvValidationError);
+    expect(() => parseApiEnv({ DATABASE_URL: 'mysql://user:pass@localhost:3306/db' })).toThrow(
+      EnvValidationError,
+    );
+
+    const prodEnv = parseApiEnv({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://user:pass@localhost:5432/medislot_prod',
+      DATABASE_SSL: 'true',
+      DATABASE_POOL_MAX: '20',
+    });
+    expect(prodEnv.DATABASE_URL).toBe('postgresql://user:pass@localhost:5432/medislot_prod');
+    expect(prodEnv.DATABASE_SSL).toBe(true);
+    expect(prodEnv.DATABASE_POOL_MAX).toBe(20);
   });
 
   it('throws EnvValidationError without leaking invalid raw values on bad port', () => {

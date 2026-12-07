@@ -2,7 +2,7 @@
 
 **MediSlot** is a multi-hospital appointment token booking and hospital queue management platform connecting patients with hospitals, branches, departments, and doctors.
 
-> **Current Stage:** Milestone 0 (Project Initialization, Repository Setup & Architecture Planning)
+> **Current Stage:** Milestone 1 (PostgreSQL Database Architecture & Foundation)
 
 ---
 
@@ -27,8 +27,10 @@ MediSlot/
 ├── packages/
 │   ├── shared/         # Domain roles, fee separation types/schemas, API envelopes
 │   ├── config/         # Base TypeScript config + Zod startup env validation
+│   ├── database/       # PostgreSQL Drizzle schemas, migrations, pool & tenant helpers
 │   └── design-system/  # Brand palette, Frosted Glass CSS tokens, icon guidelines
 ├── docs/               # Architecture, DB, Security, Business Rules, RBAC, Design, Roadmap
+├── docker-compose.yml  # Local PostgreSQL 16 service for development
 ├── .env.example        # Documented environment variable template
 ├── eslint.config.mjs   # Shared ESLint v9 flat config
 └── package.json        # Root npm workspace scripts
@@ -43,17 +45,22 @@ MediSlot/
 
 ---
 
-## Getting Started (Milestone 0)
+## Getting Started (Milestone 1)
 
 1. Install dependencies:
    ```bash
    npm install
    ```
-2. Copy `.env.example` to `.env` if customizing ports or origins (development defaults work out of the box without external secrets):
+2. Copy `.env.example` to `.env` and configure `DATABASE_URL` when connecting to PostgreSQL:
    ```bash
    cp .env.example .env
    ```
-3. Run quality checks:
+3. (Optional) Start local PostgreSQL via Docker Compose and apply migrations:
+   ```bash
+   docker compose up -d postgres
+   npm run db:migrate
+   ```
+4. Run quality checks:
    ```bash
    npm run typecheck
    npm run lint
@@ -61,9 +68,9 @@ MediSlot/
    npm run test
    npm run build
    ```
-4. Run development servers:
+5. Run development servers:
    ```bash
-   npm run dev:api   # Starts API foundation on http://localhost:4000/api/v1/health
+   npm run dev:api   # Starts API on http://localhost:4000/api/v1/health (/health/db)
    npm run dev:web   # Starts Web foundation on http://localhost:5173
    ```
 

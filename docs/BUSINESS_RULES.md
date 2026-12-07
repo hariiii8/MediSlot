@@ -46,15 +46,15 @@ MediSlot is a multi-hospital appointment token booking and hospital queue manage
 
 ---
 
-## 5. Payment Separation Rule (Mandatory)
+## 5. Payment Separation Rule (Mandatory: `TOKEN BOOKING FEE ≠ DOCTOR CONSULTATION FEE`)
 
-- **MediSlot collects ONLY `tokenBookingFee`.**
-- **Hospital/Doctor collects `consultationFee` separately at the hospital.**
-- Example: If `tokenBookingFee = ₹30` and `consultationFee = ₹500`:
+- **MediSlot collects ONLY `tokenBookingFee` (`token_fee_policies.token_booking_fee_paise`).**
+- **Hospital/Doctor collects `consultationFee` (`doctor_branch_assignments.consultation_fee_paise`) separately at the hospital.**
+- Example: If `tokenBookingFee = ₹30` (`3000` paise) and `consultationFee = ₹500` (`50000` paise):
   - MediSlot checkout collects **₹30**.
   - MediSlot token receipt shows **₹30 paid to MediSlot** and explicitly notes **₹500 Doctor Consultation Fee is payable directly at the hospital**.
   - MediSlot platform revenue reports count **₹30**, never ₹500 or ₹530.
-- Platform token booking fee policies must remain configurable (`token_fee_policies`) without hardcoding amounts in business logic.
+- Platform token booking fee policies are stored in `token_fee_policies` as integer minor units (paise) with configurable hospital/branch/department/doctor scoping without hardcoding amounts in business logic.
 
 ---
 

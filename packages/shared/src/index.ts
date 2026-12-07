@@ -24,6 +24,7 @@ export {
   type ApiMeta,
   type ApiResponse,
   type ApiSuccessResponse,
+  type DatabaseHealthSummary,
   type ErrorCode,
   type HealthCheckData,
 } from './api.js';

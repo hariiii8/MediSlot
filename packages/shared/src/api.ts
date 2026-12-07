@@ -36,10 +36,16 @@ export interface ApiErrorResponse {
 
 export type ApiResponse<T> = ApiSuccessResponse<T> | ApiErrorResponse;
 
+export interface DatabaseHealthSummary {
+  readonly status: 'up' | 'down' | 'not_configured';
+  readonly latencyMs?: number;
+}
+
 export interface HealthCheckData {
   readonly service: 'medislot-api';
   readonly status: 'ok';
   readonly environment: string;
   readonly version: string;
   readonly uptimeSeconds: number;
+  readonly database?: DatabaseHealthSummary;
 }

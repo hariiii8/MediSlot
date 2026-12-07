@@ -1,66 +1,72 @@
-# MediSlot — Preliminary Database Design (`DATABASE_DESIGN.md`)
+# MediSlot — Database Design & Schema Architecture (`DATABASE_DESIGN.md`)
 
-> **Milestone 0 Status:** Conceptual and relational design specification only. No database tables or Drizzle migrations are provisioned in M0; schema implementation begins in Milestone 1.
-
----
-
-## 1. Core Database Principles
-
-1. **Engine:** PostgreSQL with Drizzle ORM and explicit, version-controlled SQL migrations.
-2. **Multi-Hospital Tenancy:** Every hospital-owned operational record carries a non-null `hospital_id` foreign key (and `branch_id` where branch-scoped) to guarantee strict tenant isolation at the query and index layers.
-3. **Explicit Fee Separation:** Monetary values are stored as non-negative integer minor units (`*_paise`, e.g., `3000` for ₹30). The generic column name `fee` is **never** used.
-4. **Auditability:** Sensitive administrative, role, and financial state transitions emit immutable records to `audit_logs`.
+> **Milestone 1 Status:** Core multi-tenant PostgreSQL schema, Drizzle ORM relations, Zod input validation, tenant-scoped query helpers, and initial SQL migration (`packages/database/drizzle/0000_gifted_white_queen.sql`) are implemented. Live migration execution against a running PostgreSQL instance requires starting PostgreSQL (via `docker compose up -d postgres` or a provisioned server).
 
 ---
 
-## 2. Preliminary Entities & Relationships
+## 1. Implemented Database Principles
+
+1. **Engine & ORM:** PostgreSQL 16 with Drizzle ORM (`drizzle-orm/node-postgres`), `pg.Pool` connection pooling, and Drizzle Kit SQL migrations (`packages/database/drizzle/`).
+2. **Multi-Hospital Tenancy & Composite FK Enforcement:** Tenant-owned tables carry explicit `hospital_id` foreign keys. `hospital_branches` and `hospital_departments` define composite unique keys `(id, hospital_id)` so child tables (`branch_departments`, `doctor_branch_assignments`, `staff_memberships`, `token_fee_policies`) enforce composite foreign keys `(branch_id, hospital_id)` and `(hospital_department_id, hospital_id)`. PostgreSQL therefore blocks cross-hospital linking at the constraint layer.
+3. **Explicit Fee Separation (`TOKEN BOOKING FEE ≠ DOCTOR CONSULTATION FEE`):**
+   - `token_fee_policies.token_booking_fee_paise`: MediSlot platform token reservation fee (integer paise).
+   - `doctor_branch_assignments.consultation_fee_paise`: Doctor/hospital consultation fee collected separately at the hospital (integer paise).
+   - No generic `fee` column exists anywhere in the schema.
+   - All financial amounts use `integer` minor units (paise for `INR`) with non-negative `CHECK` constraints (`>= 0`) — never floating-point types.
+4. **Non-Destructive Lifecycle:** All foreign keys use `ON DELETE restrict` (except optional catalog links using `set null`). Entities favor explicit status enums over destructive cascades.
+5. **Immutable Audit Trail:** `audit_logs` is append-oriented (no `updated_at` column and no update/delete helpers).
+
+---
+
+## 2. Implemented Tables (`12` Tables)
+
+| Table                       | Scope                  | Key Columns & Constraints                                                                                                                                                                                                                                                                         |
+| :-------------------------- | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `users`                     | Platform               | `id`, `firebase_uid`, `email` (normalized lowercase), `phone_number`, `display_name`, `avatar_url`, `is_platform_super_admin`, `account_status`; partial unique indexes on non-null `firebase_uid`, `email`, `phone_number`                                                                       |
+| `patient_profiles`          | Patient (`user_id`)    | `id`, `user_id` -> `users`, `full_name`, `relationship_to_user` (`SELF` or dependent), `is_primary_profile`, `date_of_birth`, `gender`, `address` (jsonb), `emergency_contact` (jsonb); partial unique index for one primary profile per user                                                     |
+| `hospitals`                 | Platform / Tenant Root | `id`, `name`, `slug` (unique lowercase), `registration_number` (unique), contact/address fields, `verification_status` (`PENDING`, `APPROVED`, `REJECTED`, `SUSPENDED`), `operational_status` (`ACTIVE`, `INACTIVE`, `MAINTENANCE`, `CLOSED`), `verified_by_user_id`, `verified_at`               |
+| `hospital_branches`         | Tenant (`hospital_id`) | `id`, `hospital_id` -> `hospitals`, `name`, `branch_code`, address/phone, `timezone`, `operating_config` (jsonb), `is_active`; unique `(hospital_id, branch_code)` & `(id, hospital_id)`                                                                                                          |
+| `department_catalog`        | Platform Catalog       | `id`, `code` (unique), `name`, `description`, `default_specialties` (jsonb), `is_active`                                                                                                                                                                                                          |
+| `hospital_departments`      | Tenant (`hospital_id`) | `id`, `hospital_id` -> `hospitals`, `catalog_department_id` (nullable), `code`, `name`, `description`, `specialties` (jsonb), `status`; unique `(hospital_id, code)` & `(id, hospital_id)`                                                                                                        |
+| `branch_departments`        | Tenant (`hospital_id`) | `id`, `hospital_id`, `branch_id`, `hospital_department_id`, `is_available`; composite FKs to `hospital_branches(id, hospital_id)` and `hospital_departments(id, hospital_id)`; unique `(branch_id, hospital_department_id)`                                                                       |
+| `doctor_profiles`           | Global Doctor Identity | `id`, `user_id` (unique FK -> `users`), `registration_number` (unique), `qualifications` (jsonb), `specialties` (jsonb), `biography`, `experience_years` (`>= 0`), `profile_image_url`, `professional_status`                                                                                     |
+| `doctor_branch_assignments` | Tenant (`hospital_id`) | `id`, `hospital_id`, `branch_id`, `hospital_department_id`, `doctor_id` -> `doctor_profiles`, `consultation_fee_paise` (`>= 0`), `consultation_fee_currency` (`INR`), `is_active`; composite FKs to branch & department; partial unique active assignment                                         |
+| `staff_memberships`         | Tenant (`hospital_id`) | `id`, `user_id`, `hospital_id`, `branch_id` (nullable), `role` (`HOSPITAL_ADMIN`, `HOSPITAL_MANAGER`, `RECEPTIONIST`, `QUEUE_MANAGER`, `BILLING_STAFF`), `membership_status`, `granted_by_user_id`; composite FK `(branch_id, hospital_id)`; partial unique active membership indexes             |
+| `token_fee_policies`        | Platform / Tenant      | `id`, `hospital_id` (nullable for platform fallback), `branch_id`, `hospital_department_id`, `doctor_id`, `policy_name`, `token_booking_fee_paise` (`>= 0`), `currency`, `effective_from`, `effective_until`, `is_active`, `created_by_user_id`; composite FKs & scope/window `CHECK` constraints |
+| `audit_logs`                | Platform & Tenant      | `id`, `actor_user_id`, `hospital_id`, `action`, `resource_type`, `resource_id`, `metadata` (jsonb, credential keys redacted), `request_id`, `created_at`                                                                                                                                          |
+
+---
+
+## 3. Entity Relationship Summary
 
 ```text
-PlatformUser (1) ───< (N) StaffMembership (N) >─── (1) Hospital
-     │                                               │
-     │ (1:1 optional)                                │ (1:N)
-     ▼                                               ▼
-PatientProfile                                 HospitalBranch
-     │                                               │ (1:N)
-     │                                               ▼
-     │                                           Department
-     │                                               │ (1:N)
-     │                                               ▼
-     └──────────> (N) AppointmentToken (N) <─── (1) DoctorProfile
-                          │
-                          ├──> (0..1) TokenFeePayment      [tokenBookingFee ONLY]
-                          └──> (N)    QueueStateEvent
+users (1) ──────────< (N) patient_profiles
+  │ (1:1 optional)
+  ├─────────────────> (1) doctor_profiles (1) ──< (N) doctor_branch_assignments
+  │                                                      │
+  └─────────────────< (N) staff_memberships (N) >───────┼── (1) hospitals
+                                                         │        │
+                                                         │        ├──< (N) hospital_branches
+                                                         │        ├──< (N) hospital_departments
+                                                         │        ├──< (N) branch_departments
+                                                         │        ├──< (N) token_fee_policies
+                                                         │        └──< (N) audit_logs
 ```
 
-### Entity Summary
+---
 
-| Entity               | Scope                            | Key Attributes                                                                                                                                                                                         |
-| :------------------- | :------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `users`              | Platform                         | `id`, `firebase_uid` (unique), `phone`, `email`, `full_name`, `is_platform_super_admin`, `status`                                                                                                      |
-| `hospitals`          | Platform / Tenant Root           | `id`, `name`, `slug`, `registration_number`, `onboarding_status` (`PENDING`, `APPROVED`, `REJECTED`, `SUSPENDED`), `approved_by_user_id`, `approved_at`                                                |
-| `hospital_branches`  | Tenant (`hospital_id`)           | `id`, `hospital_id`, `name`, `address`, `city`, `timezone`, `is_active`                                                                                                                                |
-| `departments`        | Tenant (`hospital_id`)           | `id`, `hospital_id`, `branch_id`, `name`, `code`, `is_active`                                                                                                                                          |
-| `doctor_profiles`    | Tenant (`hospital_id`)           | `id`, `hospital_id`, `branch_id`, `department_id`, `user_id`, `specialization`, `consultation_fee_paise` (hospital charge metadata), `consultation_fee_currency`                                       |
-| `staff_memberships`  | Tenant (`hospital_id`)           | `id`, `hospital_id`, `branch_id` (nullable for hospital-wide admin), `user_id`, `role` (`DOCTOR`, `RECEPTIONIST`, `QUEUE_MANAGER`, `BILLING_STAFF`, `HOSPITAL_MANAGER`, `HOSPITAL_ADMIN`), `is_active` |
-| `patient_profiles`   | Global Patient                   | `id`, `user_id`, `date_of_birth`, `gender`, `emergency_contact` (cross-hospital patient identity; hospital visits link via appointments)                                                               |
-| `token_fee_policies` | Platform                         | `id`, `name`, `token_booking_fee_paise`, `currency`, `is_active`, `effective_from`                                                                                                                     |
-| `appointment_tokens` | Tenant (`hospital_id`) + Patient | `id`, `hospital_id`, `branch_id`, `department_id`, `doctor_id`, `patient_id`, `token_number`, `slot_date`, `status`, `token_booking_fee_paise`, `consultation_fee_paise_snapshot`, `fee_policy_id`     |
-| `token_fee_payments` | Platform Payment                 | `id`, `appointment_token_id`, `hospital_id`, `patient_id`, `gateway` (`RAZORPAY`), `gateway_order_id`, `gateway_payment_id`, `token_booking_fee_paise`, `payment_status`                               |
-| `audit_logs`         | Platform & Tenant                | `id`, `actor_user_id`, `hospital_id` (nullable), `action`, `resource_type`, `resource_id`, `metadata_json`, `created_at`                                                                               |
+## 4. Migration Strategy & Commands
+
+- Migrations are generated via Drizzle Kit (`packages/database/drizzle.config.ts`) into `packages/database/drizzle/`.
+- **Never** use `drizzle-kit push` against shared or production databases; always generate explicit versioned SQL migrations and apply with `migrate`.
+- Commands:
+  - Start local PostgreSQL: `docker compose up -d postgres`
+  - Generate migrations: `npm run db:generate`
+  - Apply migrations: `npm run db:migrate`
+  - Verify schema snapshot consistency: `npm run db:check --workspace=@medislot/database`
 
 ---
 
-## 3. Token Booking Fee vs. Consultation Fee in Schema Design
+## 5. Planned Next Schema Additions (M3+)
 
-- **`appointment_tokens.token_booking_fee_paise`:** Captures the MediSlot platform token booking fee locked at reservation time (e.g., `3000` = ₹30).
-- **`appointment_tokens.consultation_fee_paise_snapshot`:** Captures an informational snapshot of the doctor's hospital consultation fee at booking time (e.g., `50000` = ₹500) so the patient sees accurate expectations, without ever routing that amount through `token_fee_payments`.
-- **`token_fee_payments`:** Stores **only** `token_booking_fee_paise`. Razorpay orders, payment captures, refunds, and MediSlot revenue reports query exclusively from `token_fee_payments`.
-- **Hospital Consultation Billing:** Any optional tracking of hospital-side consultation collection in future billing modules will live in a separate hospital-scoped record clearly marked `collected_by = 'HOSPITAL_AT_VISIT'`, completely isolated from MediSlot platform revenue.
-
----
-
-## 4. Concurrency & Integrity Constraints (Planned for M1/M3)
-
-- Unique constraint on `(doctor_id, branch_id, slot_date, token_number)` to prevent duplicate token numbers under concurrent booking load.
-- Transactional row locking / atomic sequence generation when issuing sequential daily tokens per doctor session.
-- Composite foreign keys or service-layer assertions ensuring `branch.hospital_id === department.hospital_id === doctor.hospital_id`.
+Appointment token reservations (`appointment_tokens`), Razorpay token booking fee payments (`token_fee_payments`), and real-time queue events (`queue_state_events`) are intentionally deferred to Milestones 3–5.

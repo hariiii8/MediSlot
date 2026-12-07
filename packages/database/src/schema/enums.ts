@@ -1,0 +1,50 @@
+import { pgEnum } from 'drizzle-orm/pg-core';
+
+export const accountStatusEnum = pgEnum('account_status', [
+  'ACTIVE',
+  'INACTIVE',
+  'SUSPENDED',
+  'PENDING_VERIFICATION',
+]);
+
+export const genderEnum = pgEnum('gender', ['MALE', 'FEMALE', 'OTHER', 'PREFER_NOT_TO_SAY']);
+
+export const hospitalVerificationStatusEnum = pgEnum('hospital_verification_status', [
+  'PENDING',
+  'APPROVED',
+  'REJECTED',
+  'SUSPENDED',
+]);
+
+export const hospitalOperationalStatusEnum = pgEnum('hospital_operational_status', [
+  'ACTIVE',
+  'INACTIVE',
+  'MAINTENANCE',
+  'CLOSED',
+]);
+
+export const departmentStatusEnum = pgEnum('department_status', ['ACTIVE', 'INACTIVE', 'ARCHIVED']);
+
+export const doctorProfessionalStatusEnum = pgEnum('doctor_professional_status', [
+  'ACTIVE',
+  'ON_LEAVE',
+  'INACTIVE',
+  'SUSPENDED',
+]);
+
+export const staffRoleEnum = pgEnum('staff_role', [
+  'HOSPITAL_ADMIN',
+  'HOSPITAL_MANAGER',
+  'RECEPTIONIST',
+  'QUEUE_MANAGER',
+  'BILLING_STAFF',
+]);
+
+export const membershipStatusEnum = pgEnum('membership_status', [
+  'ACTIVE',
+  'INVITED',
+  'SUSPENDED',
+  'REVOKED',
+]);
+
+export const currencyEnum = pgEnum('currency_code', ['INR']);

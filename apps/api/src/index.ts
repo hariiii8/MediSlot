@@ -1,10 +1,11 @@
 import 'dotenv/config';
 import { parseApiEnv } from '@medislot/config';
+import { closeDatabaseClient } from '@medislot/database';
 import { createApp } from './app.js';
 
 function bootstrap(): void {
   const env = parseApiEnv(process.env);
-  const { app, logger } = createApp(env);
+  const { app, logger, databaseClient } = createApp(env);
 
   const server = app.listen(env.API_PORT, () => {
     logger.info(
@@ -12,6 +13,7 @@ function bootstrap(): void {
         port: env.API_PORT,
         apiPrefix: env.API_PREFIX,
         environment: env.NODE_ENV,
+        databaseConfigured: Boolean(databaseClient),
       },
       'MediSlot API foundation server listening',
     );
@@ -19,7 +21,10 @@ function bootstrap(): void {
 
   const shutdown = (signal: string) => {
     logger.info({ signal }, 'Shutting down MediSlot API server');
-    server.close(() => {
+    server.close(async () => {
+      if (databaseClient) {
+        await closeDatabaseClient(databaseClient);
+      }
       process.exit(0);
     });
   };

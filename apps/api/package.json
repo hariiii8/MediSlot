@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@medislot/config": "*",
+    "@medislot/database": "*",
     "@medislot/shared": "*",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

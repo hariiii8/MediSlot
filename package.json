@@ -11,15 +11,17 @@
   "scripts": {
     "dev:api": "npm run dev --workspace=@medislot/api",
     "dev:web": "npm run dev --workspace=@medislot/web",
-    "build:packages": "npm run build --workspace=@medislot/shared --workspace=@medislot/config --workspace=@medislot/design-system",
+    "build:packages": "npm run build --workspace=@medislot/shared --workspace=@medislot/config && npm run build --workspace=@medislot/design-system --workspace=@medislot/database",
     "build:apps": "npm run build --workspace=@medislot/api --workspace=@medislot/web",
     "build": "npm run build:packages && npm run build:apps",
     "typecheck": "npm run build:packages && npm run typecheck --workspace=@medislot/api --workspace=@medislot/web",
+    "db:generate": "npm run db:generate --workspace=@medislot/database",
+    "db:migrate": "npm run db:migrate --workspace=@medislot/database",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run test --workspaces --if-present",
-    "clean": "node -e \"const fs=require('fs'); for (const p of ['packages/shared/dist','packages/config/dist','packages/design-system/dist','apps/api/dist','apps/web/dist']) fs.rmSync(p,{recursive:true,force:true});\""
+    "clean": "node -e \"const fs=require('fs'); for (const p of ['packages/shared/dist','packages/config/dist','packages/design-system/dist','packages/database/dist','apps/api/dist','apps/web/dist']) fs.rmSync(p,{recursive:true,force:true});\""
   },
   "devDependencies": {
     "@eslint/js": "^9.21.0",

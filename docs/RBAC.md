@@ -37,4 +37,5 @@ Legend: `Own` = own records only | `Tenant` = own `hospital_id` only | `Branch` 
 
 1. **Middleware Chain (M2+):** `authenticateFirebaseToken` -> `resolveUserAndMemberships` -> `requireRole(...)` -> `enforceHospitalTenantScope()`.
 2. **Never Trust Client Role Claims:** Role checks read from verified PostgreSQL `staff_memberships` and `users.is_platform_super_admin`, never from request payloads or custom headers.
-3. **Self-Escalation Prevention:** Any endpoint modifying `staff_memberships` rejects requests where `targetRole === 'PLATFORM_SUPER_ADMIN'` or where `actor.hospital_id !== target.hospital_id`.
+3. **Self-Escalation Prevention:** Implemented in `createStaffMembershipInputSchema` (`actorUserId !== userId` check in `@medislot/database`) and enforced at API endpoints in M2+: any endpoint modifying `staff_memberships` rejects self-assignment, rejects `PLATFORM_SUPER_ADMIN` grants, and requires `actor.hospital_id === target.hospital_id`.
+4. **Tenant Data Access Guard (M1 Foundation):** `createHospitalScopedQueries(db, tenantContext)` and `assertTenantOwnership()` in `@medislot/database` scope all hospital queries by `tenantContext.hospitalId` and complement PostgreSQL composite FKs on `(branch_id, hospital_id)` and `(hospital_department_id, hospital_id)`.
