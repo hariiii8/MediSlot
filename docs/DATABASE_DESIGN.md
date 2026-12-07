@@ -1,6 +1,6 @@
 # MediSlot — Database Design & Schema Architecture (`DATABASE_DESIGN.md`)
 
-> **Milestone 1 Status:** Core multi-tenant PostgreSQL schema, Drizzle ORM relations, Zod input validation, tenant-scoped query helpers, and initial SQL migration (`packages/database/drizzle/0000_gifted_white_queen.sql`) are implemented. Live migration execution against a running PostgreSQL instance requires starting PostgreSQL (via `docker compose up -d postgres` or a provisioned server).
+> **Milestone 1 Status:** Core multi-tenant PostgreSQL schema, Drizzle ORM relations, Zod input validation, tenant-scoped query helpers, and initial SQL migration (`packages/database/drizzle/0000_right_mystique.sql`) are implemented and verified against a local PostgreSQL 16 Docker instance.
 
 ---
 

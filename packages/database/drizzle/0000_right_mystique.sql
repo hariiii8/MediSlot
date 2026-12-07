@@ -74,6 +74,7 @@ CREATE TABLE "hospital_branches" (
 	"is_active" boolean DEFAULT true NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "hospital_branches_id_hospital_uq" UNIQUE("id","hospital_id"),
 	CONSTRAINT "hospital_branches_name_nonempty_chk" CHECK (char_length(trim("hospital_branches"."name")) > 0),
 	CONSTRAINT "hospital_branches_code_nonempty_chk" CHECK (char_length(trim("hospital_branches"."branch_code")) > 0)
 );
@@ -111,6 +112,7 @@ CREATE TABLE "hospital_departments" (
 	"status" "department_status" DEFAULT 'ACTIVE' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "hospital_departments_id_hospital_uq" UNIQUE("id","hospital_id"),
 	CONSTRAINT "hospital_departments_name_nonempty_chk" CHECK (char_length(trim("hospital_departments"."name")) > 0)
 );
 --> statement-breakpoint
@@ -223,14 +225,12 @@ CREATE INDEX "hospitals_verification_status_idx" ON "hospitals" USING btree ("ve
 CREATE INDEX "hospitals_operational_status_idx" ON "hospitals" USING btree ("operational_status");--> statement-breakpoint
 CREATE INDEX "hospitals_city_idx" ON "hospitals" USING btree ("city");--> statement-breakpoint
 CREATE UNIQUE INDEX "hospital_branches_hospital_code_uq" ON "hospital_branches" USING btree ("hospital_id","branch_code");--> statement-breakpoint
-CREATE UNIQUE INDEX "hospital_branches_id_hospital_uq" ON "hospital_branches" USING btree ("id","hospital_id");--> statement-breakpoint
 CREATE INDEX "hospital_branches_hospital_id_idx" ON "hospital_branches" USING btree ("hospital_id");--> statement-breakpoint
 CREATE INDEX "hospital_branches_city_idx" ON "hospital_branches" USING btree ("city");--> statement-breakpoint
 CREATE UNIQUE INDEX "branch_departments_branch_dept_uq" ON "branch_departments" USING btree ("branch_id","hospital_department_id");--> statement-breakpoint
 CREATE INDEX "branch_departments_hospital_id_idx" ON "branch_departments" USING btree ("hospital_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "department_catalog_code_uq" ON "department_catalog" USING btree ("code");--> statement-breakpoint
 CREATE UNIQUE INDEX "hospital_departments_hospital_code_uq" ON "hospital_departments" USING btree ("hospital_id","code");--> statement-breakpoint
-CREATE UNIQUE INDEX "hospital_departments_id_hospital_uq" ON "hospital_departments" USING btree ("id","hospital_id");--> statement-breakpoint
 CREATE INDEX "hospital_departments_hospital_id_idx" ON "hospital_departments" USING btree ("hospital_id");--> statement-breakpoint
 CREATE INDEX "hospital_departments_status_idx" ON "hospital_departments" USING btree ("status");--> statement-breakpoint
 CREATE UNIQUE INDEX "doctor_branch_assignments_active_uq" ON "doctor_branch_assignments" USING btree ("doctor_id","branch_id","hospital_department_id") WHERE "doctor_branch_assignments"."is_active" = true;--> statement-breakpoint

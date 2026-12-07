@@ -1,5 +1,5 @@
 {
-  "id": "e1720eac-784d-406e-8a33-d3341d05a982",
+  "id": "94c12de2-4291-4014-82be-dc0b59869c14",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -622,27 +622,6 @@
           "method": "btree",
           "with": {}
         },
-        "hospital_branches_id_hospital_uq": {
-          "name": "hospital_branches_id_hospital_uq",
-          "columns": [
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "hospital_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "hospital_branches_hospital_id_idx": {
           "name": "hospital_branches_hospital_id_idx",
           "columns": [
@@ -686,7 +665,13 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "hospital_branches_id_hospital_uq": {
+          "name": "hospital_branches_id_hospital_uq",
+          "nullsNotDistinct": false,
+          "columns": ["id", "hospital_id"]
+        }
+      },
       "policies": {},
       "checkConstraints": {
         "hospital_branches_name_nonempty_chk": {
@@ -1004,27 +989,6 @@
           "method": "btree",
           "with": {}
         },
-        "hospital_departments_id_hospital_uq": {
-          "name": "hospital_departments_id_hospital_uq",
-          "columns": [
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "hospital_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "hospital_departments_hospital_id_idx": {
           "name": "hospital_departments_hospital_id_idx",
           "columns": [
@@ -1077,7 +1041,13 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "hospital_departments_id_hospital_uq": {
+          "name": "hospital_departments_id_hospital_uq",
+          "nullsNotDistinct": false,
+          "columns": ["id", "hospital_id"]
+        }
+      },
       "policies": {},
       "checkConstraints": {
         "hospital_departments_name_nonempty_chk": {

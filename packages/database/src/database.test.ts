@@ -96,6 +96,16 @@ describe('MediSlot PostgreSQL Schema & Constraints', () => {
         'token_fee_policies_dept_hospital_fk',
       ]),
     );
+
+    const branchUniqueNames = getTableConfig(schema.hospitalBranches).uniqueConstraints.map(
+      (uq) => uq.name,
+    );
+    expect(branchUniqueNames).toContain('hospital_branches_id_hospital_uq');
+
+    const deptUniqueNames = getTableConfig(schema.hospitalDepartments).uniqueConstraints.map(
+      (uq) => uq.name,
+    );
+    expect(deptUniqueNames).toContain('hospital_departments_id_hospital_uq');
   });
 
   it('defines partial unique indexes for nullable user identifiers and active assignments', () => {

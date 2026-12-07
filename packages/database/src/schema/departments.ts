@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -61,8 +62,8 @@ export const hospitalDepartments = pgTable(
   },
   (table) => [
     uniqueIndex('hospital_departments_hospital_code_uq').on(table.hospitalId, table.code),
-    // Composite unique key enabling strict tenant-matching composite FKs on child tables
-    uniqueIndex('hospital_departments_id_hospital_uq').on(table.id, table.hospitalId),
+    // Composite unique constraint enabling strict tenant-matching composite FKs on child tables
+    unique('hospital_departments_id_hospital_uq').on(table.id, table.hospitalId),
     index('hospital_departments_hospital_id_idx').on(table.hospitalId),
     index('hospital_departments_status_idx').on(table.status),
     check('hospital_departments_name_nonempty_chk', sql`char_length(trim(${table.name})) > 0`),
