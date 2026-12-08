@@ -614,6 +614,6 @@ describe.runIf(shouldRunLiveM3Tests)(
         .set('Authorization', 'Bearer tok-admin-a');
       expect(auditRes.status).toBe(200);
       expect(auditRes.body.data.length).toBeGreaterThan(0);
-    });
+    }, 15_000);
   },
 );
