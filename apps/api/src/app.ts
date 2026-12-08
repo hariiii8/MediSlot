@@ -9,6 +9,7 @@ import { createFirebaseTokenVerifier, type FirebaseTokenVerifier } from './auth/
 import { createLogger } from './lib/logger.js';
 import { createErrorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { requestContextMiddleware } from './middleware/request-context.js';
+import { createAdminAnalyticsRouter } from './routes/admin-analytics.js';
 import { createAdminRouter } from './routes/admin.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createHealthRouter } from './routes/health.js';
@@ -83,6 +84,7 @@ export function createApp(env: ApiEnv, options: CreateAppOptions = {}) {
   app.use(`${env.API_PREFIX}/payments`, createPaymentsRouter(routerDeps));
   app.use(`${env.API_PREFIX}/queue`, createQueueRouter(routerDeps));
   app.use(`${env.API_PREFIX}/notifications`, createNotificationsRouter(routerDeps));
+  app.use(env.API_PREFIX, createAdminAnalyticsRouter(routerDeps));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

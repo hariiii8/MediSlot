@@ -17,6 +17,7 @@ import { PatientFamilyPage } from './pages/PatientFamilyPage';
 import { AppointmentsPage } from './pages/AppointmentsPage';
 import { BillingStaffWorkspacePage } from './pages/BillingStaffWorkspacePage';
 import { DoctorWorkspacePage } from './pages/DoctorWorkspacePage';
+import { HospitalManagerWorkspacePage } from './pages/HospitalManagerWorkspacePage';
 import { QueueManagerWorkspacePage } from './pages/QueueManagerWorkspacePage';
 import { ReceptionistWorkspacePage } from './pages/ReceptionistWorkspacePage';
 
@@ -131,6 +132,14 @@ function AppRoutes(): ReactElement {
           element={
             <ProtectedRoute requiredRoles={['QUEUE_MANAGER', 'HOSPITAL_ADMIN', 'HOSPITAL_MANAGER']}>
               <QueueManagerWorkspacePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/hospital-manager"
+          element={
+            <ProtectedRoute requiredRoles={['HOSPITAL_MANAGER', 'HOSPITAL_ADMIN']}>
+              <HospitalManagerWorkspacePage />
             </ProtectedRoute>
           }
         />
