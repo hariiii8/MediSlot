@@ -14,6 +14,7 @@ import { PatientDashboardPage } from './pages/PatientDashboardPage';
 import { DiscoveryPage } from './pages/DiscoveryPage';
 import { BookingFlowPage } from './pages/BookingFlowPage';
 import { PatientFamilyPage } from './pages/PatientFamilyPage';
+import { PatientOnboardingPage } from './pages/PatientOnboardingPage';
 import { AppointmentsPage } from './pages/AppointmentsPage';
 import { BillingStaffWorkspacePage } from './pages/BillingStaffWorkspacePage';
 import { DoctorWorkspacePage } from './pages/DoctorWorkspacePage';
@@ -68,6 +69,14 @@ function AppRoutes(): ReactElement {
           element={
             <ProtectedRoute requiredRoles={['HOSPITAL_ADMIN', 'HOSPITAL_MANAGER']}>
               <HospitalWorkspacePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/onboarding/patient"
+          element={
+            <ProtectedRoute>
+              <PatientOnboardingPage />
             </ProtectedRoute>
           }
         />
