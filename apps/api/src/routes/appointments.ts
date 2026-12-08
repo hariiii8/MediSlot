@@ -30,12 +30,10 @@ export function createAppointmentsRouter(deps: RouterAuthDeps): Router {
 
   router.get('/', auth, patientOnly, async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const { auth: userAuth } = req as AuthenticatedRequest;
@@ -45,12 +43,10 @@ export function createAppointmentsRouter(deps: RouterAuthDeps): Router {
 
   router.post('/', auth, patientOnly, async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const parsed = createAppointmentSchema.safeParse(req.body);
@@ -82,12 +78,10 @@ export function createAppointmentsRouter(deps: RouterAuthDeps): Router {
 
   router.get('/:appointmentId', auth, patientOnly, async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     try {
@@ -111,12 +105,10 @@ export function createAppointmentsRouter(deps: RouterAuthDeps): Router {
 
   router.post('/:appointmentId/cancel', auth, patientOnly, async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const parsed = cancelAppointmentSchema.safeParse(req.body ?? {});
@@ -149,12 +141,10 @@ export function createAppointmentsRouter(deps: RouterAuthDeps): Router {
 
   router.post('/:appointmentId/reschedule', auth, patientOnly, async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const parsed = rescheduleAppointmentSchema.safeParse(req.body);
@@ -191,12 +181,10 @@ export function createAppointmentsRouter(deps: RouterAuthDeps): Router {
 
   router.post('/qr/verify', auth, async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const parsed = verifyQrPassSchema.safeParse(req.body);

@@ -19,12 +19,10 @@ export function createDiscoveryRouter(deps: RouterAuthDeps): Router {
 
   router.get('/hospitals', async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const parsed = discoveryHospitalsQuerySchema.safeParse(req.query);
@@ -41,12 +39,10 @@ export function createDiscoveryRouter(deps: RouterAuthDeps): Router {
 
   router.get('/hospitals/:hospitalId', async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const detail = await discoverHospitalDetail(deps.db, req.params.hospitalId);
@@ -62,12 +58,10 @@ export function createDiscoveryRouter(deps: RouterAuthDeps): Router {
 
   router.get('/doctors', async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const parsed = discoveryDoctorsQuerySchema.safeParse(req.query);
@@ -84,12 +78,10 @@ export function createDiscoveryRouter(deps: RouterAuthDeps): Router {
 
   router.get('/doctors/:doctorId/availability', async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const parsed = doctorAvailabilityQuerySchema.safeParse(req.query);

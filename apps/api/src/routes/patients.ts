@@ -23,12 +23,10 @@ export function createPatientsRouter(deps: RouterAuthDeps): Router {
 
   router.get('/profiles', auth, patientOnly, async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const { auth: userAuth } = req as AuthenticatedRequest;
@@ -38,12 +36,10 @@ export function createPatientsRouter(deps: RouterAuthDeps): Router {
 
   router.post('/profiles', auth, patientOnly, async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const parsed = createPatientProfileSchema.safeParse(req.body);
@@ -65,12 +61,10 @@ export function createPatientsRouter(deps: RouterAuthDeps): Router {
 
   router.patch('/profiles/:profileId', auth, patientOnly, async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     const parsed = updatePatientProfileSchema.safeParse(req.body);
@@ -107,12 +101,10 @@ export function createPatientsRouter(deps: RouterAuthDeps): Router {
 
   router.delete('/profiles/:profileId', auth, patientOnly, async (req, res) => {
     if (!deps.db) {
-      res
-        .status(503)
-        .json({
-          success: false,
-          error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
-        });
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
       return;
     }
     try {
