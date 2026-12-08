@@ -9,6 +9,10 @@
     "apps/web",
     "apps/mobile"
   ],
+  "overrides": {
+    "expo": "52.0.49",
+    "react-native": "0.76.0"
+  },
   "scripts": {
     "dev:api": "npm run dev --workspace=@medislot/api",
     "dev:web": "npm run dev --workspace=@medislot/web",
