@@ -171,6 +171,10 @@ export function PatientOnboardingPage() {
                 setError('Full name is required.');
                 return;
               }
+              if (!dateOfBirth) {
+                setError('Date of birth is required.');
+                return;
+              }
               setError(null);
               setStep(2);
             }}
@@ -252,7 +256,11 @@ export function PatientOnboardingPage() {
               onClick={handleCompleteOnboarding}
               className="flex-1 rounded-2xl bg-[#3D2E22] py-3 text-sm font-semibold text-[#FFF6D9] disabled:opacity-50"
             >
-              {submitting ? 'Saving...' : 'Complete Registration'}
+              {submitting
+                ? 'Saving...'
+                : familyMembers.length === 0
+                  ? 'Skip Family & Complete'
+                  : 'Complete Registration'}
             </button>
           </div>
         </div>

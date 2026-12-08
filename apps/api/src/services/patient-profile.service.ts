@@ -50,8 +50,14 @@ export async function createPatientProfileForUser(
   input: CreatePatientProfileInput,
 ) {
   const existing = await listPatientProfilesForUser(db, userId);
-  const hasPrimary = existing.some((p) => p.isPrimaryProfile);
-  const isPrimaryProfile = !hasPrimary && input.relationshipToUser === 'SELF';
+  const existingPrimary = existing.find((p) => p.isPrimaryProfile);
+
+  // Idempotent: if creating SELF and primary already exists, update & return it
+  if (input.relationshipToUser === 'SELF' && existingPrimary) {
+    return updateOwnedPatientProfile(db, userId, existingPrimary.id, input);
+  }
+
+  const isPrimaryProfile = !existingPrimary && input.relationshipToUser === 'SELF';
 
   const [created] = await db
     .insert(patientProfiles)
