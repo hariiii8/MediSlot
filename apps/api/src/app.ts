@@ -16,8 +16,11 @@ import { createAppointmentsRouter } from './routes/appointments.js';
 import { createDiscoveryRouter } from './routes/discovery.js';
 import { createHospitalManagementRouter } from './routes/hospital-management.js';
 import { createInvitationsRouter } from './routes/invitations.js';
+import { createNotificationsRouter } from './routes/notifications.js';
 import { createOnboardingRouter } from './routes/onboarding.js';
 import { createPatientsRouter } from './routes/patients.js';
+import { createPaymentsRouter } from './routes/payments.js';
+import { createQueueRouter } from './routes/queue.js';
 
 export interface CreateAppOptions {
   readonly databaseClient?: DatabaseClient | null;
@@ -77,6 +80,9 @@ export function createApp(env: ApiEnv, options: CreateAppOptions = {}) {
   app.use(`${env.API_PREFIX}/patients`, createPatientsRouter(routerDeps));
   app.use(`${env.API_PREFIX}/discovery`, createDiscoveryRouter(routerDeps));
   app.use(`${env.API_PREFIX}/appointments`, createAppointmentsRouter(routerDeps));
+  app.use(`${env.API_PREFIX}/payments`, createPaymentsRouter(routerDeps));
+  app.use(`${env.API_PREFIX}/queue`, createQueueRouter(routerDeps));
+  app.use(`${env.API_PREFIX}/notifications`, createNotificationsRouter(routerDeps));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

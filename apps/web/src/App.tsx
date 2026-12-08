@@ -15,6 +15,10 @@ import { DiscoveryPage } from './pages/DiscoveryPage';
 import { BookingFlowPage } from './pages/BookingFlowPage';
 import { PatientFamilyPage } from './pages/PatientFamilyPage';
 import { AppointmentsPage } from './pages/AppointmentsPage';
+import { BillingStaffWorkspacePage } from './pages/BillingStaffWorkspacePage';
+import { DoctorWorkspacePage } from './pages/DoctorWorkspacePage';
+import { QueueManagerWorkspacePage } from './pages/QueueManagerWorkspacePage';
+import { ReceptionistWorkspacePage } from './pages/ReceptionistWorkspacePage';
 
 function AppRoutes(): ReactElement {
   const { status } = useAuth();
@@ -103,6 +107,38 @@ function AppRoutes(): ReactElement {
           element={
             <ProtectedRoute>
               <AppointmentsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor"
+          element={
+            <ProtectedRoute requiredRoles={['DOCTOR']}>
+              <DoctorWorkspacePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/receptionist"
+          element={
+            <ProtectedRoute requiredRoles={['RECEPTIONIST', 'HOSPITAL_ADMIN', 'HOSPITAL_MANAGER']}>
+              <ReceptionistWorkspacePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/queue-manager"
+          element={
+            <ProtectedRoute requiredRoles={['QUEUE_MANAGER', 'HOSPITAL_ADMIN', 'HOSPITAL_MANAGER']}>
+              <QueueManagerWorkspacePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/billing"
+          element={
+            <ProtectedRoute requiredRoles={['BILLING_STAFF', 'HOSPITAL_ADMIN', 'HOSPITAL_MANAGER']}>
+              <BillingStaffWorkspacePage />
             </ProtectedRoute>
           }
         />

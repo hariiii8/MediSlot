@@ -50,3 +50,4 @@ export {
 
 export * from './hospital-management.js';
 export * from './patient-booking.js';
+export * from './phase2.js';

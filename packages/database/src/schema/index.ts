@@ -14,3 +14,6 @@ export * from './user-contexts.js';
 export * from './verification-events.js';
 export * from './audit-logs.js';
 export * from './appointments.js';
+export * from './payments.js';
+export * from './queue.js';
+export * from './notifications.js';

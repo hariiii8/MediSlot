@@ -99,3 +99,33 @@ export const qrPassStatusEnum = pgEnum('qr_pass_status', [
   'EXPIRED',
   'USED',
 ]);
+
+export const paymentOrderStatusEnum = pgEnum('payment_order_status', [
+  'CREATED',
+  'AUTHORIZED',
+  'CAPTURED',
+  'FAILED',
+  'EXPIRED',
+  'REFUNDED',
+]);
+
+export const refundStatusEnum = pgEnum('refund_status', ['REQUESTED', 'PROCESSED', 'FAILED']);
+
+export const queueEntryStatusEnum = pgEnum('queue_entry_status', [
+  'CHECKED_IN',
+  'WAITING',
+  'CALLED',
+  'SERVING',
+  'COMPLETED',
+  'SKIPPED',
+  'CANCELLED',
+  'NO_SHOW',
+]);
+
+export const notificationChannelEnum = pgEnum('notification_channel', ['IN_APP', 'PUSH']);
+
+export const notificationDeliveryStatusEnum = pgEnum('notification_delivery_status', [
+  'PENDING',
+  'SENT',
+  'FAILED',
+]);
