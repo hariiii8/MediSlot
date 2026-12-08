@@ -84,7 +84,6 @@ export async function getDoctorAvailability(
   const [assignment] = await db
     .select({
       assignmentId: doctorBranchAssignments.id,
-      consultationFeePaise: doctorBranchAssignments.consultationFeePaise,
       branchTimezone: hospitalBranches.timezone,
       hospitalStatus: hospitals.verificationStatus,
       hospitalOpStatus: hospitals.operationalStatus,

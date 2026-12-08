@@ -26,7 +26,6 @@ export function BookingFlowPage() {
   const hospitalDepartmentId = params.get('hospitalDepartmentId') ?? '';
   const doctorId = params.get('doctorId') ?? '';
   const doctorName = params.get('doctorName') ?? 'Doctor';
-  const consultationFeePaise = Number(params.get('consultationFeePaise') ?? '0');
 
   const [profiles, setProfiles] = useState<PatientProfile[]>([]);
   const [selectedProfileId, setSelectedProfileId] = useState('');
@@ -178,14 +177,10 @@ export function BookingFlowPage() {
         </div>
 
         <div className="rounded-2xl border border-amber-200 bg-[#FFF6D9]/60 p-4 text-sm">
-          <p className="font-bold text-[#3D2E22]">Fee Breakdown (Strictly Separated)</p>
+          <p className="font-bold text-[#3D2E22]">Token Booking Fee</p>
           <div className="mt-2 flex justify-between text-[#5C4638]">
             <span>MediSlot Token Booking Fee:</span>
             <span className="font-semibold">Calculated at confirmation</span>
-          </div>
-          <div className="mt-1 flex justify-between text-[#5C4638]">
-            <span>Hospital Consultation Fee (Payable at Hospital):</span>
-            <span className="font-semibold">₹{(consultationFeePaise / 100).toFixed(2)}</span>
           </div>
         </div>
 

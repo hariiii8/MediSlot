@@ -16,7 +16,6 @@ interface AppointmentItem {
   tokenNumber: number;
   status: string;
   tokenBookingFeePaise: number;
-  consultationFeePaise: number;
   qrPassToken: string | null;
   qrPassStatus: string | null;
 }
@@ -108,10 +107,6 @@ export function AppointmentsPage() {
                   <p className="text-xs text-[#5C4638]">
                     Token Booking Fee (MediSlot):{' '}
                     <strong>₹{(appt.tokenBookingFeePaise / 100).toFixed(2)}</strong>
-                  </p>
-                  <p className="text-xs text-[#5C4638]">
-                    Consultation Fee (Payable at Hospital):{' '}
-                    <strong>₹{(appt.consultationFeePaise / 100).toFixed(2)}</strong>
                   </p>
                   {appt.qrPassToken && appt.qrPassStatus === 'ACTIVE' && (
                     <div className="inline-block rounded-xl border border-amber-300 bg-[#FFF6D9] px-3 py-1.5 text-xs font-mono text-[#3D2E22]">

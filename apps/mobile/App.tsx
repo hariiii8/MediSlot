@@ -15,8 +15,7 @@ export default function App() {
           <Text style={styles.eyebrow}>MEDISLOT MOBILE</Text>
           <Text style={styles.title}>Appointment Token &amp; Queue</Text>
           <Text style={styles.subtitle}>
-            Token Booking Fee (MediSlot) &amp; Consultation Fee (Payable at Hospital) are strictly
-            separated.
+            MediSlot collects only the token booking fee, if applicable.
           </Text>
         </View>
 

@@ -147,8 +147,6 @@ export async function discoverDoctors(
       branchTimezone: hospitalBranches.timezone,
       hospitalDepartmentId: hospitalDepartments.id,
       departmentName: departmentCatalog.name,
-      consultationFeePaise: doctorBranchAssignments.consultationFeePaise,
-      consultationFeeCurrency: doctorBranchAssignments.consultationFeeCurrency,
     })
     .from(doctorBranchAssignments)
     .innerJoin(doctorProfiles, eq(doctorBranchAssignments.doctorId, doctorProfiles.id))

@@ -15,7 +15,6 @@ interface DiscoveredDoctor {
   branchName: string;
   hospitalDepartmentId: string;
   departmentName: string;
-  consultationFeePaise: number;
 }
 
 export function DiscoveryPage() {
@@ -92,17 +91,9 @@ export function DiscoveryPage() {
                   {doc.hospitalName} &middot; {doc.branchName}
                 </p>
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-amber-200/60 pt-3">
-                <div>
-                  <p className="text-[11px] uppercase tracking-wide text-[#5C4638]/70">
-                    Consultation Fee (Payable at Hospital)
-                  </p>
-                  <p className="text-sm font-bold text-[#3D2E22]">
-                    ₹{(doc.consultationFeePaise / 100).toFixed(2)}
-                  </p>
-                </div>
+              <div className="mt-4 flex items-center justify-end border-t border-amber-200/60 pt-3">
                 <Link
-                  to={`/patient/book?hospitalId=${doc.hospitalId}&branchId=${doc.branchId}&hospitalDepartmentId=${doc.hospitalDepartmentId}&doctorId=${doc.doctorId}&doctorName=${encodeURIComponent(doc.fullName)}&consultationFeePaise=${doc.consultationFeePaise}`}
+                  to={`/patient/book?hospitalId=${doc.hospitalId}&branchId=${doc.branchId}&hospitalDepartmentId=${doc.hospitalDepartmentId}&doctorId=${doc.doctorId}&doctorName=${encodeURIComponent(doc.fullName)}`}
                   className="rounded-2xl bg-[#3D2E22] px-4 py-2 text-xs font-semibold text-[#FFF6D9] transition hover:bg-[#5C4638]"
                 >
                   Select Slot

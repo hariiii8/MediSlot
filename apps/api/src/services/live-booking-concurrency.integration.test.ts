@@ -275,13 +275,13 @@ describe.skipIf(!RUN_LIVE)('M4 Live PostgreSQL Concurrency & Booking Integrity',
       slotStartTime: '10:30',
     });
 
-    // Fee separation: ₹30 MediSlot token fee vs ₹500 hospital consultation fee
+    // Fee separation: ₹30 MediSlot token fee only; consultationFeePaise must NOT leak to patient API
     expect(booked.tokenBookingFeePaise).toBe(3000);
-    expect(booked.consultationFeePaise).toBe(50000);
+    expect('consultationFeePaise' in booked).toBe(false);
     expect(
       getMediSlotCheckoutAmountInPaise({
         tokenBookingFee: { amountInPaise: booked.tokenBookingFeePaise, currency: 'INR' },
-        consultationFee: { amountInPaise: booked.consultationFeePaise, currency: 'INR' },
+        consultationFee: { amountInPaise: 50000, currency: 'INR' },
       }),
     ).toBe(3000);
 

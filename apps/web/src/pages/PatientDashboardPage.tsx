@@ -15,7 +15,6 @@ interface AppointmentSummary {
   tokenNumber: number;
   status: string;
   tokenBookingFeePaise: number;
-  consultationFeePaise: number;
 }
 
 export function PatientDashboardPage() {
@@ -93,9 +92,9 @@ export function PatientDashboardPage() {
           <p className="mt-2 text-3xl font-bold text-[#3D2E22]">{appointments.length}</p>
         </div>
         <div className="rounded-2xl border border-amber-200/60 bg-white/75 p-5 backdrop-blur-md">
-          <p className="text-xs font-medium text-[#5C4638]/75">Fee Policy</p>
+          <p className="text-xs font-medium text-[#5C4638]/75">Token Booking</p>
           <p className="mt-2 text-sm font-semibold text-[#3D2E22]">
-            Token Fee (MediSlot) &amp; Consultation Fee (Hospital) kept separate
+            MediSlot collects only the token booking fee, if applicable.
           </p>
         </div>
       </section>
@@ -154,8 +153,7 @@ export function PatientDashboardPage() {
                     {appt.status}
                   </span>
                   <p className="mt-1 text-xs text-[#5C4638]/80">
-                    Token Fee: ₹{(appt.tokenBookingFeePaise / 100).toFixed(2)} | Hospital
-                    Consultation: ₹{(appt.consultationFeePaise / 100).toFixed(2)}
+                    Token Booking Fee: ₹{(appt.tokenBookingFeePaise / 100).toFixed(2)}
                   </p>
                 </div>
               </div>
