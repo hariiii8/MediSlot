@@ -49,3 +49,4 @@ export {
 } from './auth.js';
 
 export * from './hospital-management.js';
+export * from './patient-booking.js';

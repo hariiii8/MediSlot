@@ -22,6 +22,13 @@
       "when": 1796637888143,
       "tag": "0002_overrated_franklin_richards",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796706490279,
+      "tag": "0003_equal_pixie",
+      "breakpoints": true
     }
   ]
 }

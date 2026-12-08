@@ -75,3 +75,27 @@ export const scheduleExceptionTypeEnum = pgEnum('schedule_exception_type', [
   'UNAVAILABLE',
   'OVERRIDE_HOURS',
 ]);
+
+export const appointmentStatusEnum = pgEnum('appointment_status', [
+  'PENDING_PAYMENT',
+  'CONFIRMED',
+  'CANCELLED',
+  'RESCHEDULED',
+  'COMPLETED',
+  'NO_SHOW',
+  'EXPIRED',
+]);
+
+export const appointmentReservationStatusEnum = pgEnum('appointment_reservation_status', [
+  'HELD',
+  'CONFIRMED',
+  'RELEASED',
+  'EXPIRED',
+]);
+
+export const qrPassStatusEnum = pgEnum('qr_pass_status', [
+  'ACTIVE',
+  'INVALIDATED',
+  'EXPIRED',
+  'USED',
+]);

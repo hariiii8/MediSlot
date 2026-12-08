@@ -13,3 +13,4 @@ export * from './token-fees.js';
 export * from './user-contexts.js';
 export * from './verification-events.js';
 export * from './audit-logs.js';
+export * from './appointments.js';

@@ -10,6 +10,11 @@ import { HospitalWorkspacePage } from './pages/HospitalWorkspacePage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { SignInPage } from './pages/SignInPage';
 import { SuperAdminPage } from './pages/SuperAdminPage';
+import { PatientDashboardPage } from './pages/PatientDashboardPage';
+import { DiscoveryPage } from './pages/DiscoveryPage';
+import { BookingFlowPage } from './pages/BookingFlowPage';
+import { PatientFamilyPage } from './pages/PatientFamilyPage';
+import { AppointmentsPage } from './pages/AppointmentsPage';
 
 function AppRoutes(): ReactElement {
   const { status } = useAuth();
@@ -58,6 +63,46 @@ function AppRoutes(): ReactElement {
           element={
             <ProtectedRoute requiredRoles={['HOSPITAL_ADMIN', 'HOSPITAL_MANAGER']}>
               <HospitalWorkspacePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/patient"
+          element={
+            <ProtectedRoute>
+              <PatientDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/patient/discover"
+          element={
+            <ProtectedRoute>
+              <DiscoveryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/patient/book"
+          element={
+            <ProtectedRoute>
+              <BookingFlowPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/patient/family"
+          element={
+            <ProtectedRoute>
+              <PatientFamilyPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/patient/appointments"
+          element={
+            <ProtectedRoute>
+              <AppointmentsPage />
             </ProtectedRoute>
           }
         />

@@ -12,9 +12,12 @@ import { requestContextMiddleware } from './middleware/request-context.js';
 import { createAdminRouter } from './routes/admin.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createHealthRouter } from './routes/health.js';
+import { createAppointmentsRouter } from './routes/appointments.js';
+import { createDiscoveryRouter } from './routes/discovery.js';
 import { createHospitalManagementRouter } from './routes/hospital-management.js';
 import { createInvitationsRouter } from './routes/invitations.js';
 import { createOnboardingRouter } from './routes/onboarding.js';
+import { createPatientsRouter } from './routes/patients.js';
 
 export interface CreateAppOptions {
   readonly databaseClient?: DatabaseClient | null;
@@ -71,6 +74,9 @@ export function createApp(env: ApiEnv, options: CreateAppOptions = {}) {
   app.use(`${env.API_PREFIX}/invitations`, createInvitationsRouter(routerDeps));
   app.use(`${env.API_PREFIX}/admin`, createAdminRouter(routerDeps));
   app.use(`${env.API_PREFIX}/hospitals`, createHospitalManagementRouter(routerDeps));
+  app.use(`${env.API_PREFIX}/patients`, createPatientsRouter(routerDeps));
+  app.use(`${env.API_PREFIX}/discovery`, createDiscoveryRouter(routerDeps));
+  app.use(`${env.API_PREFIX}/appointments`, createAppointmentsRouter(routerDeps));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));
