@@ -22,6 +22,7 @@
     "typecheck": "npm run build:packages && npm run typecheck --workspace=@medislot/api --workspace=@medislot/web",
     "db:generate": "npm run db:generate --workspace=@medislot/database",
     "db:migrate": "npm run db:migrate --workspace=@medislot/database",
+    "db:check": "npm run db:check --workspace=@medislot/database",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
