@@ -14,6 +14,7 @@ import {
   paymentRefunds,
   queueEntries,
   staffMemberships,
+  users,
   type MediSlotDatabase,
 } from '@medislot/database';
 
@@ -138,6 +139,21 @@ export async function getHospitalOperationalAnalytics(db: MediSlotDatabase, hosp
 
 export async function listPlatformAuditLogs(db: MediSlotDatabase, limit = 50) {
   return db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(limit);
+}
+
+export async function listPlatformUsers(db: MediSlotDatabase, limit = 100) {
+  return db
+    .select({
+      id: users.id,
+      displayName: users.displayName,
+      email: users.email,
+      isPlatformSuperAdmin: users.isPlatformSuperAdmin,
+      accountStatus: users.accountStatus,
+      createdAt: users.createdAt,
+    })
+    .from(users)
+    .orderBy(desc(users.createdAt))
+    .limit(limit);
 }
 
 export async function exportHospitalAppointmentsCsv(

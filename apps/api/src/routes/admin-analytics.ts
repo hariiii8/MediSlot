@@ -10,6 +10,7 @@ import {
   getHospitalOperationalAnalytics,
   getPlatformAnalytics,
   listPlatformAuditLogs,
+  listPlatformUsers,
 } from '../services/admin-analytics.service.js';
 import type { RouterAuthDeps } from './onboarding.js';
 
@@ -42,6 +43,19 @@ export function createAdminAnalyticsRouter(deps: RouterAuthDeps): Router {
     const limit = Math.min(200, Math.max(1, Number(req.query.limit ?? 50)));
     const logs = await listPlatformAuditLogs(deps.db, limit);
     res.json({ success: true, data: { logs } });
+  });
+
+  router.get('/admin/users', auth, superAdminOnly, async (req, res) => {
+    if (!deps.db) {
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
+      return;
+    }
+    const limit = Math.min(200, Math.max(1, Number(req.query.limit ?? 100)));
+    const items = await listPlatformUsers(deps.db, limit);
+    res.json({ success: true, data: { users: items } });
   });
 
   router.get('/hospitals/:hospitalId/analytics', auth, hospitalAdminOrManager, async (req, res) => {
