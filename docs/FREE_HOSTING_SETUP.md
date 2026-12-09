@@ -40,3 +40,19 @@
 2. Link `apps/web` (Root Directory: `apps/web`, Output Directory: `dist`).
 3. Set `VITE_API_BASE_URL` to `https://<render-url>` and your `VITE_FIREBASE_*` variables.
 4. Deploy with `vercel --prod`.
+
+## Render Free Account Status
+
+- **Status:** `BLOCKED` — Render previously requested payment verification on this account. Under the strict ₹0 / no-card policy, do **not** enter card details. Use an alternative no-card free backend host or local Docker/tunneling for demos until a no-card backend host is authorized.
+
+## Neon Pooled vs. Direct Connection
+
+- **Runtime (`DATABASE_URL`):** Use Neon's **pooled** connection string (`-pooler` host, `?sslmode=require`).
+- **Migrations (`npm run db:migrate --workspace=@medislot/database`):** Use Neon's **direct** (unpooled) connection string to avoid PgBouncer prepared-statement/advisory-lock issues. Never target local `127.0.0.1:5434` or DentalVis (`5432`).
+
+## Safe Deployment Order & Post-Deployment Checks
+
+1. Provision Neon Free (`medislot_staging`) and run migrations against the **direct** URL.
+2. Deploy backend (`medislot-api`) to an eligible no-card host and verify `GET /api/v1/health` and `GET /api/v1/ready` return `200`.
+3. Run `vercel login`, link `apps/web` (Root Directory: `apps/web`, Output Directory: `dist`), set `VITE_API_BASE_URL` and `VITE_FIREBASE_*`, and deploy with `vercel --prod`.
+4. **Rollback:** Revert Vercel/backend deployment to the previous release; restore Neon from snapshot if needed.
