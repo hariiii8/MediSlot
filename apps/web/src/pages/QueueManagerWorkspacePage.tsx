@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { useAuth } from '../auth/AuthContext';
+import { useQueuePolling } from '../hooks/useQueuePolling';
 
 interface QueueEntry {
   id: string;
@@ -26,6 +27,8 @@ export function QueueManagerWorkspacePage() {
     const body = await res.json();
     if (body.success) setEntries(body.data.entries ?? []);
   }
+
+  useQueuePolling(loadBoard, Boolean(hospitalId && branchId && doctorId), 4000);
 
   async function handleTransition(entryId: string, toStatus: string) {
     if (!hospitalId) return;

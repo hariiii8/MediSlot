@@ -8,7 +8,7 @@ export function LiveQueueScreen() {
       <Text style={styles.title}>Live Queue &amp; QR Pass</Text>
       <Text style={styles.body}>
         Track your token number, currently serving token, and estimated wait time via authorized
-        Socket.IO updates.
+        PostgreSQL-backed queue polling.
       </Text>
     </View>
   );
