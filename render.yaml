@@ -2,7 +2,7 @@ services:
   - type: web
     name: medislot-api
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm ci && npm run build:packages && npm run build --workspace=@medislot/api
     startCommand: npm run start --workspace=@medislot/api
     healthCheckPath: /api/v1/ready
@@ -18,9 +18,7 @@ services:
       - key: LOG_LEVEL
         value: info
       - key: DATABASE_URL
-        fromDatabase:
-          name: medislot-db
-          property: connectionString
+        sync: false
       - key: CORS_ORIGIN
         sync: false
       - key: FIREBASE_PROJECT_ID
@@ -35,9 +33,3 @@ services:
         sync: false
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
-
-databases:
-  - name: medislot-db
-    plan: starter
-    databaseName: medislot_prod
-    user: medislot
