@@ -25,3 +25,9 @@
 
 - Serverless cold starts (1–3s) and Neon scale-to-zero may affect the first request after inactivity.
 - Optional future upgrade: **Ably Free** (₹0, no credit card) for sub-second push updates.
+
+## 6. M11.5 Pre-Deployment Audit Findings
+
+- **Webhook Raw-Body Preservation:** Added `express.json({ limit: '1mb', verify: (req, _res, buf) => { req.rawBody = buf.toString('utf8'); } })` in `apps/api/src/app.ts` so Razorpay webhook signature verification always receives the exact raw request bytes.
+- **Queue Polling Integration:** Wired `useQueuePolling(loadBoard, Boolean(hospitalId && branchId && doctorId), 4000)` in `apps/web/src/pages/QueueManagerWorkspacePage.tsx`.
+- **Vercel Routing:** Verified `/api/(.*) -> /api/index` precedes `/(.*) -> /index.html` in `apps/web/vercel.json`.
