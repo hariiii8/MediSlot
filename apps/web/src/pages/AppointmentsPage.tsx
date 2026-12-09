@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
 
 import { useAuth } from '../auth/AuthContext';
+import { useQueuePolling } from '../hooks/useQueuePolling';
+
+interface PatientQueueEntry {
+  id: string;
+  appointmentId: string;
+  bookingReference: string;
+  tokenNumber: number;
+  status: string;
+  queuePosition: number;
+}
 
 interface AppointmentItem {
   id: string;
@@ -23,7 +33,32 @@ interface AppointmentItem {
 export function AppointmentsPage() {
   const { getIdToken } = useAuth();
   const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
+  const [queueByAppointment, setQueueByAppointment] = useState<Record<string, PatientQueueEntry>>(
+    {},
+  );
+  const [lastRefreshed, setLastRefreshed] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+
+  async function loadMyQueue() {
+    try {
+      const token = await getIdToken();
+      if (!token) return;
+      const res = await fetch('/api/v1/queue/my', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const body = await res.json();
+      if (body.success && Array.isArray(body.data?.entries)) {
+        const map: Record<string, PatientQueueEntry> = {};
+        for (const entry of body.data.entries as PatientQueueEntry[]) {
+          map[entry.appointmentId] = entry;
+        }
+        setQueueByAppointment(map);
+        setLastRefreshed(new Date().toLocaleTimeString());
+      }
+    } catch {
+      // Preserve last known queue state on transient network errors
+    }
+  }
 
   async function loadAppointments() {
     setLoading(true);
@@ -41,7 +76,10 @@ export function AppointmentsPage() {
 
   useEffect(() => {
     loadAppointments().catch(() => {});
+    loadMyQueue().catch(() => {});
   }, [getIdToken]);
+
+  useQueuePolling(loadMyQueue, appointments.length > 0, 4000);
 
   async function handleCancel(appointmentId: string) {
     const token = await getIdToken();
@@ -62,6 +100,7 @@ export function AppointmentsPage() {
         <h1 className="text-2xl font-bold text-[#3D2E22]">My Appointments &amp; QR Passes</h1>
         <p className="mt-1 text-sm text-[#5C4638]">
           View upcoming tokens, digital QR passes, and booking history.
+          {lastRefreshed ? ` · Queue refreshed at ${lastRefreshed}` : ''}
         </p>
       </div>
 
@@ -84,6 +123,12 @@ export function AppointmentsPage() {
                     <span className="rounded-lg bg-[#F8E7A2] px-2.5 py-0.5 text-xs font-bold text-[#3D2E22]">
                       Token #{appt.tokenNumber}
                     </span>
+                    {queueByAppointment[appt.id] ? (
+                      <span className="rounded-lg bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
+                        Queue: {queueByAppointment[appt.id]!.status} (Pos{' '}
+                        {queueByAppointment[appt.id]!.queuePosition})
+                      </span>
+                    ) : null}
                     <span className="text-xs font-semibold text-[#5C4638]">
                       {appt.bookingReference}
                     </span>

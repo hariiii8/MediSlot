@@ -1,5 +1,7 @@
+import { desc, eq } from 'drizzle-orm';
 import { Router } from 'express';
 
+import { appointments, queueEntries } from '@medislot/database';
 import { queueCheckInSchema, queueTransitionSchema } from '@medislot/shared';
 
 import {
@@ -24,6 +26,37 @@ export function createQueueRouter(deps: RouterAuthDeps): Router {
     'HOSPITAL_ADMIN',
     'HOSPITAL_MANAGER',
   ]);
+
+  router.get('/my', auth, async (req: AuthenticatedRequest, res) => {
+    if (!deps.db || !req.auth) {
+      res.status(503).json({
+        success: false,
+        error: { code: 'DB_UNAVAILABLE', message: 'Database unavailable' },
+      });
+      return;
+    }
+
+    const rows = await deps.db
+      .select({
+        id: queueEntries.id,
+        appointmentId: queueEntries.appointmentId,
+        bookingReference: appointments.bookingReference,
+        tokenNumber: queueEntries.tokenNumber,
+        status: queueEntries.status,
+        queuePosition: queueEntries.tokenNumber,
+        appointmentStatus: appointments.status,
+        appointmentDate: appointments.appointmentDate,
+        calledAt: queueEntries.calledAt,
+        servingStartedAt: queueEntries.servingStartedAt,
+        completedAt: queueEntries.completedAt,
+      })
+      .from(queueEntries)
+      .innerJoin(appointments, eq(queueEntries.appointmentId, appointments.id))
+      .where(eq(appointments.userId, req.auth.userId))
+      .orderBy(desc(queueEntries.createdAt));
+
+    res.json({ success: true, data: { entries: rows } });
+  });
 
   router.get('/hospitals/:hospitalId/board', auth, staffOrDoctor, async (req, res) => {
     if (!deps.db) {

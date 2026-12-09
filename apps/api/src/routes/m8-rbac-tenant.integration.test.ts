@@ -272,5 +272,12 @@ describe.skipIf(!RUN_LIVE)('M8 Scenarios G & I: Tenant Isolation and Authenticat
       .set('Authorization', `Bearer mock-uid:${roleUsers['HOSPITAL_MANAGER']!.uid}`)
       .set('x-hospital-id', hospitalAId);
     expect(hmHospRes.status).toBe(200);
+
+    // Authenticated patient can access their own queue status
+    const myQueueRes = await request(app!)
+      .get('/api/v1/queue/my')
+      .set('Authorization', `Bearer mock-uid:${roleUsers['PATIENT']!.uid}`);
+    expect(myQueueRes.status).toBe(200);
+    expect(Array.isArray(myQueueRes.body.data.entries)).toBe(true);
   });
 });
