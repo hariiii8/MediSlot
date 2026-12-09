@@ -1,6 +1,11 @@
-# Release Checklist
+# MediSlot Release Checklist
 
-- [x] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run build`
-- [x] `npm run db:check --workspace=@medislot/database`
-- [x] Live PostgreSQL integration tests (`RUN_LIVE_DB_TESTS=true`)
-- [ ] Configure production Razorpay, Firebase, FCM/APNs, and signing credentials
+- [ ] `npm run format:check` passes
+- [ ] `npm run lint` passes
+- [ ] `npm run typecheck` passes
+- [ ] `npm run build` passes
+- [ ] `npm run db:check --workspace=@medislot/database` passes
+- [ ] `RUN_LIVE_DB_TESTS=true npm run test` passes
+- [ ] `git status` clean, no `.env` or secret files staged
+- [ ] Backend deployed and `/api/v1/ready` returns `200`
+- [ ] Frontend deployed on Vercel and nested SPA routes resolve

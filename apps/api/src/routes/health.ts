@@ -43,5 +43,21 @@ export function createHealthRouter(env: ApiEnv, databaseClient: DatabaseClient |
     });
   });
 
+  router.get('/ready', async (_req, res) => {
+    const requestId = res.locals.requestId ? String(res.locals.requestId) : 'unknown';
+    const dbCheck = await checkDatabaseHealth(databaseClient?.pool);
+    const ready = dbCheck.status === 'up';
+
+    res.status(ready ? 200 : 503).json({
+      success: ready,
+      data: {
+        ready,
+        service: 'medislot-api',
+        database: { status: dbCheck.status },
+      },
+      meta: buildApiMeta(requestId),
+    });
+  });
+
   return router;
 }

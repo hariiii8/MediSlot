@@ -90,6 +90,7 @@ describe.runIf(shouldRunLiveDbTests)('MediSlot Live PostgreSQL Integration Tests
         await db.delete(hospitalBranches).where(inArray(hospitalBranches.id, createdBranchIds));
       }
       if (createdHospitalIds.length > 0) {
+        await db.delete(auditLogs).where(inArray(auditLogs.hospitalId, createdHospitalIds));
         await db.delete(hospitals).where(inArray(hospitals.id, createdHospitalIds));
       }
       if (createdPatientIds.length > 0) {
