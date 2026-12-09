@@ -18,7 +18,10 @@ export function createAdminAnalyticsRouter(deps: RouterAuthDeps): Router {
   const router = Router();
   const auth = requireAuthentication(deps);
   const superAdminOnly = requirePlatformSuperAdmin;
-  const hospitalAdminOrManager = requireHospitalRole(['HOSPITAL_ADMIN', 'HOSPITAL_MANAGER']);
+  const hospitalAdminOrManager = requireHospitalRole(
+    ['HOSPITAL_ADMIN', 'HOSPITAL_MANAGER'],
+    (req) => String(req.params['hospitalId'] ?? ''),
+  );
 
   router.get('/admin/analytics', auth, superAdminOnly, async (_req, res) => {
     if (!deps.db) {

@@ -26,6 +26,7 @@ import { getPlatformAnalytics } from './admin-analytics.service.js';
 import { createAppointment } from './booking.service.js';
 import {
   createRazorpayOrderForAppointment,
+  handleRazorpayWebhook,
   recordHospitalConsultationFee,
   requestTokenFeeRefund,
   verifyRazorpayPaymentSignature,
@@ -283,5 +284,156 @@ describe.skipIf(!RUN_LIVE)('M8 End-to-End MediSlot Platform Integration', () => 
         reason: 'Attempted over-refund',
       }),
     ).rejects.toThrow();
+  });
+
+  it('Scenario D: handles payment verification failure, safe retry, and webhook idempotency', async () => {
+    const booked = await createAppointment(db!, userId, {
+      patientProfileId,
+      hospitalId,
+      branchId,
+      hospitalDepartmentId,
+      doctorId,
+      appointmentDate: testDate,
+      slotStartTime: '10:30',
+      slotEndTime: '10:45',
+      idempotencyKey: `m8-scen-d-${Date.now()}`,
+    });
+
+    const order = await createRazorpayOrderForAppointment(db!, userId, {
+      appointmentId: booked.id,
+      idempotencyKey: `m8-pay-d-${Date.now()}`,
+    });
+
+    // 1. Simulate failed payment verification (invalid signature)
+    await expect(
+      verifyRazorpayPaymentSignature(db!, userId, {
+        appointmentId: booked.id,
+        razorpayOrderId: order.razorpayOrderId,
+        razorpayPaymentId: `pay_fail_${Date.now()}`,
+        razorpaySignature: 'invalid_signature_hex',
+      }),
+    ).rejects.toThrow();
+
+    // Confirm appointment is still PENDING_PAYMENT / not CONFIRMED
+    const [afterFail] = await db!
+      .select({ status: appointments.status })
+      .from(appointments)
+      .where(eq(appointments.id, booked.id));
+    expect(afterFail?.status).not.toBe('CONFIRMED');
+
+    // 2. Retry payment safely with valid signature
+    const secret = process.env.RAZORPAY_KEY_SECRET || 'rzp_test_medislot_secret';
+    const razorpayPaymentId = `pay_retry_${Date.now()}`;
+    const validSig = crypto
+      .createHmac('sha256', secret)
+      .update(`${order.razorpayOrderId}|${razorpayPaymentId}`)
+      .digest('hex');
+
+    const verified = await verifyRazorpayPaymentSignature(db!, userId, {
+      appointmentId: booked.id,
+      razorpayOrderId: order.razorpayOrderId,
+      razorpayPaymentId,
+      razorpaySignature: validSig,
+    });
+    expect(verified.verified).toBe(true);
+    expect(verified.amountPaise).toBe(3000);
+
+    // 3. Prevent duplicate charges / idempotent webhook replay
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || 'rzp_test_medislot_webhook_secret';
+    const eventId = `evt_m8_${Date.now()}`;
+    const payloadObj = {
+      event: 'payment.captured',
+      payload: {
+        payment: {
+          entity: {
+            id: razorpayPaymentId,
+            order_id: order.razorpayOrderId,
+            amount: 3000,
+          },
+        },
+      },
+    };
+    const rawBody = JSON.stringify(payloadObj);
+    const webhookSig = crypto.createHmac('sha256', webhookSecret).update(rawBody).digest('hex');
+
+    const firstWebhook = await handleRazorpayWebhook(
+      db!,
+      rawBody,
+      webhookSig,
+      eventId,
+      'payment.captured',
+      payloadObj,
+    );
+    expect(firstWebhook.duplicate).toBe(false);
+
+    const duplicateWebhook = await handleRazorpayWebhook(
+      db!,
+      rawBody,
+      webhookSig,
+      eventId,
+      'payment.captured',
+      payloadObj,
+    );
+    expect(duplicateWebhook.duplicate).toBe(true);
+  });
+
+  it('Scenario F: enforces concurrent booking exclusivity for the same doctor and slot', async () => {
+    const suffix = `conc_${Date.now().toString(36)}`;
+    const [u2] = await db!
+      .insert(users)
+      .values({
+        firebaseUid: `uid-${suffix}`,
+        email: `${suffix}@medislot.test`,
+        displayName: 'M8 Concurrent User 2',
+        primaryRole: 'PATIENT',
+      })
+      .returning({ id: users.id });
+
+    const [p2] = await db!
+      .insert(patientProfiles)
+      .values({
+        userId: u2!.id,
+        fullName: 'M8 Concurrent Patient 2',
+        relationshipToUser: 'SELF',
+        isPrimaryProfile: true,
+      })
+      .returning({ id: patientProfiles.id });
+
+    try {
+      const results = await Promise.allSettled([
+        createAppointment(db!, userId, {
+          patientProfileId,
+          hospitalId,
+          branchId,
+          hospitalDepartmentId,
+          doctorId,
+          appointmentDate: testDate,
+          slotStartTime: '11:00',
+          slotEndTime: '11:15',
+          idempotencyKey: `m8-conc-1-${suffix}`,
+        }),
+        createAppointment(db!, u2!.id, {
+          patientProfileId: p2!.id,
+          hospitalId,
+          branchId,
+          hospitalDepartmentId,
+          doctorId,
+          appointmentDate: testDate,
+          slotStartTime: '11:00',
+          slotEndTime: '11:15',
+          idempotencyKey: `m8-conc-2-${suffix}`,
+        }),
+      ]);
+
+      const fulfilled = results.filter((r) => r.status === 'fulfilled');
+      const rejected = results.filter((r) => r.status === 'rejected');
+
+      expect(fulfilled).toHaveLength(1);
+      expect(rejected).toHaveLength(1);
+    } finally {
+      await db!.delete(appointments).where(eq(appointments.patientProfileId, p2!.id));
+      await db!.delete(patientProfiles).where(eq(patientProfiles.id, p2!.id));
+      await db!.delete(users).where(eq(users.id, u2!.id));
+    }
   });
 });
