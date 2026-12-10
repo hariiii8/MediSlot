@@ -1,3 +1,4 @@
+import { normalizeIndianPhoneToE164 } from '@medislot/shared';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -22,6 +23,7 @@ export function PatientOnboardingPage() {
     'PREFER_NOT_TO_SAY',
   );
   const [dateOfBirth, setDateOfBirth] = useState('');
+  const [phoneInput, setPhoneInput] = useState('');
   const [familyMembers, setFamilyMembers] = useState<PendingFamilyMember[]>([]);
   const [memberName, setMemberName] = useState('');
   const [memberRel, setMemberRel] = useState<'PARENT' | 'SPOUSE' | 'CHILD' | 'OTHER'>('PARENT');
@@ -50,6 +52,11 @@ export function PatientOnboardingPage() {
   async function handleCompleteOnboarding() {
     if (!fullName.trim()) {
       setError('Full name is required.');
+      return;
+    }
+    const normalizedPhone = normalizeIndianPhoneToE164(phoneInput);
+    if (!normalizedPhone) {
+      setError('Enter a valid 10-digit Indian mobile number.');
       return;
     }
     setSubmitting(true);
@@ -156,6 +163,22 @@ export function PatientOnboardingPage() {
                 className="mt-1.5 w-full rounded-2xl border border-amber-300 bg-white px-4 py-2.5 text-sm text-[#3D2E22]"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-[#5C4638]">
+              Indian Mobile Number *
+            </label>
+            <input
+              type="tel"
+              value={phoneInput}
+              onChange={(e) => setPhoneInput(e.target.value)}
+              placeholder="+91 98765 43210"
+              className="mt-1.5 w-full rounded-2xl border border-amber-300 bg-white px-4 py-2.5 text-sm text-[#3D2E22]"
+            />
+            <p className="mt-1 text-xs text-[#5C4638]/80">
+              Your phone number will be used for appointment-related communication.
+            </p>
           </div>
 
           {error && (
